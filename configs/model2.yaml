@@ -1,0 +1,21 @@
+data: data/embeddings.npz
+protocol: results/protocol.json
+output: checkpoints/model2
+seed: 42
+device: cpu
+threads: 1
+projection_dim: 64
+epsilon: 0.0001
+variant: M2-learned
+kappa: 5.0
+lambda_v: 1.0
+gamma: 0.1
+sizes: [2, 3, 5, 10]
+trials_per_size: 200
+train_per_size: 200
+semi_hard: false
+epochs: 50
+batch_size: 32
+lr: 0.001
+weight_decay: 0.0001
+patience: 8
