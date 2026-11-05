@@ -1,0 +1,90 @@
+2026-11-01 14:21:06,489 | INFO | CPU pipeline; GPU khong bat buoc.
+2026-11-01 14:21:06,489 | INFO | Dang nap embedding: D:\Project I\casia_webface_arcface_embeddings.pkl
+2026-11-01 14:21:06,747 | INFO | Hop le: 921 identities, 180600 embeddings, 512 chieu, norm [0.9999998, 1.0000001]
+2026-11-01 14:21:07,073 | INFO | Dang tinh chi so bien thien theo identity...
+2026-11-01 14:21:07,411 | INFO | Bien thien: 100/921 identities
+2026-11-01 14:21:07,607 | INFO | Bien thien: 200/921 identities
+2026-11-01 14:21:07,806 | INFO | Bien thien: 300/921 identities
+2026-11-01 14:21:08,026 | INFO | Bien thien: 400/921 identities
+2026-11-01 14:21:08,254 | INFO | Bien thien: 500/921 identities
+2026-11-01 14:21:08,457 | INFO | Bien thien: 600/921 identities
+2026-11-01 14:21:08,731 | INFO | Bien thien: 700/921 identities
+2026-11-01 14:21:08,931 | INFO | Bien thien: 800/921 identities
+2026-11-01 14:21:09,136 | INFO | Bien thien: 900/921 identities
+2026-11-01 14:21:09,171 | INFO | Bien thien: 921/921 identities
+2026-11-01 14:21:15,441 | INFO | Enrollment-probe 1/20 | repeat=0 | K=1
+2026-11-01 14:21:17,428 | INFO | Enrollment-probe 2/20 | repeat=0 | K=3
+2026-11-01 14:21:19,316 | INFO | Enrollment-probe 3/20 | repeat=0 | K=5
+2026-11-01 14:21:21,192 | INFO | Enrollment-probe 4/20 | repeat=0 | K=10
+2026-11-01 14:21:23,070 | INFO | Enrollment-probe 5/20 | repeat=1 | K=1
+2026-11-01 14:21:24,993 | INFO | Enrollment-probe 6/20 | repeat=1 | K=3
+2026-11-01 14:21:26,897 | INFO | Enrollment-probe 7/20 | repeat=1 | K=5
+2026-11-01 14:21:28,833 | INFO | Enrollment-probe 8/20 | repeat=1 | K=10
+2026-11-01 14:21:30,753 | INFO | Enrollment-probe 9/20 | repeat=2 | K=1
+2026-11-01 14:21:32,679 | INFO | Enrollment-probe 10/20 | repeat=2 | K=3
+2026-11-01 14:21:34,618 | INFO | Enrollment-probe 11/20 | repeat=2 | K=5
+2026-11-01 14:21:36,532 | INFO | Enrollment-probe 12/20 | repeat=2 | K=10
+2026-11-01 14:21:38,477 | INFO | Enrollment-probe 13/20 | repeat=3 | K=1
+2026-11-01 14:21:40,489 | INFO | Enrollment-probe 14/20 | repeat=3 | K=3
+2026-11-01 14:21:42,489 | INFO | Enrollment-probe 15/20 | repeat=3 | K=5
+2026-11-01 14:21:44,457 | INFO | Enrollment-probe 16/20 | repeat=3 | K=10
+2026-11-01 14:21:46,374 | INFO | Enrollment-probe 17/20 | repeat=4 | K=1
+2026-11-01 14:21:48,302 | INFO | Enrollment-probe 18/20 | repeat=4 | K=3
+2026-11-01 14:21:50,212 | INFO | Enrollment-probe 19/20 | repeat=4 | K=5
+2026-11-01 14:21:52,197 | INFO | Enrollment-probe 20/20 | repeat=4 | K=10
+2026-11-01 14:22:04,067 | INFO | Hoan tat sau 0.96 phut. Ket qua: D:\Project I\ket_qua_bien_thien_noi_ca_nhan
+2026-11-01 14:22:04,070 | INFO | 
+ enrollment_size  target_far  threshold_mean  threshold_std  test_far_micro_mean  test_far_micro_std  test_tar_micro_mean  test_tar_micro_std  test_tar_macro_mean  test_tar_macro_std  variation_frr_spearman_mean  variation_frr_spearman_std  test_auc_mean  test_auc_std  test_eer_mean  test_eer_std  test_genuine_mean  test_impostor_mean
+               1       0.001        0.222421       0.002734             0.000903            0.000117             0.927792            0.008257             0.923278            0.008094                     0.671454                    0.025993       0.975562      0.003276       0.051311      0.006491           0.510365            0.008738
+               1       0.010        0.158495       0.000656             0.009192            0.000338             0.940525            0.008376             0.935787            0.008208                     0.605177                    0.017834       0.975562      0.003276       0.051311      0.006491           0.510365            0.008738
+               3       0.001        0.232431       0.002579             0.000872            0.000058             0.965211            0.000411             0.963058            0.000609                     0.614029                    0.005486       0.986472      0.000076       0.029302      0.000171           0.617267            0.010699
+               3       0.010        0.164255       0.000918             0.009384            0.000231             0.968853            0.000150             0.967033            0.000171                     0.569544                    0.004738       0.986472      0.000076       0.029302      0.000171           0.617267            0.010699
+               5       0.001        0.235735       0.001617             0.000888            0.000045             0.966439            0.000478             0.964404            0.000729                     0.588669                    0.003735       0.986635      0.000069       0.029172      0.000310           0.652246            0.011288
+               5       0.010        0.166528       0.000562             0.009317            0.000170             0.969100            0.000409             0.967236            0.000629                     0.563210                    0.005007       0.986635      0.000069       0.029172      0.000310           0.652246            0.011288
+              10       0.001        0.237562       0.000749             0.000903            0.000042             0.967190            0.000076             0.965330            0.000059                     0.574016                    0.007821       0.986779      0.000078       0.028980      0.000116           0.680899            0.011737
+              10       0.010        0.168480       0.000351             0.009229            0.000259             0.969362            0.000136             0.967570            0.000121                     0.556056                    0.008386       0.986779      0.000078       0.028980      0.000116           0.680899            0.011737
+2026-11-01 14:22:46,822 | INFO | CPU pipeline; GPU khong bat buoc.
+2026-11-01 14:22:46,822 | INFO | Dang nap embedding: D:\Project I\casia_webface_arcface_embeddings.pkl
+2026-11-01 14:22:47,077 | INFO | Hop le: 921 identities, 180600 embeddings, 512 chieu, norm [0.9999998, 1.0000001]
+2026-11-01 14:22:47,408 | INFO | Dang tinh chi so bien thien theo identity...
+2026-11-01 14:22:47,708 | INFO | Bien thien: 100/921 identities
+2026-11-01 14:22:47,897 | INFO | Bien thien: 200/921 identities
+2026-11-01 14:22:48,150 | INFO | Bien thien: 300/921 identities
+2026-11-01 14:22:48,387 | INFO | Bien thien: 400/921 identities
+2026-11-01 14:22:48,607 | INFO | Bien thien: 500/921 identities
+2026-11-01 14:22:48,850 | INFO | Bien thien: 600/921 identities
+2026-11-01 14:22:49,051 | INFO | Bien thien: 700/921 identities
+2026-11-01 14:22:49,240 | INFO | Bien thien: 800/921 identities
+2026-11-01 14:22:49,421 | INFO | Bien thien: 900/921 identities
+2026-11-01 14:22:49,464 | INFO | Bien thien: 921/921 identities
+2026-11-01 14:22:55,191 | INFO | Enrollment-probe 1/20 | repeat=0 | K=1
+2026-11-01 14:22:57,270 | INFO | Enrollment-probe 2/20 | repeat=0 | K=3
+2026-11-01 14:22:59,127 | INFO | Enrollment-probe 3/20 | repeat=0 | K=5
+2026-11-01 14:23:00,952 | INFO | Enrollment-probe 4/20 | repeat=0 | K=10
+2026-11-01 14:23:02,779 | INFO | Enrollment-probe 5/20 | repeat=1 | K=1
+2026-11-01 14:23:04,677 | INFO | Enrollment-probe 6/20 | repeat=1 | K=3
+2026-11-01 14:23:06,549 | INFO | Enrollment-probe 7/20 | repeat=1 | K=5
+2026-11-01 14:23:08,406 | INFO | Enrollment-probe 8/20 | repeat=1 | K=10
+2026-11-01 14:23:10,261 | INFO | Enrollment-probe 9/20 | repeat=2 | K=1
+2026-11-01 14:23:12,110 | INFO | Enrollment-probe 10/20 | repeat=2 | K=3
+2026-11-01 14:23:14,001 | INFO | Enrollment-probe 11/20 | repeat=2 | K=5
+2026-11-01 14:23:15,896 | INFO | Enrollment-probe 12/20 | repeat=2 | K=10
+2026-11-01 14:23:17,846 | INFO | Enrollment-probe 13/20 | repeat=3 | K=1
+2026-11-01 14:23:19,763 | INFO | Enrollment-probe 14/20 | repeat=3 | K=3
+2026-11-01 14:23:21,640 | INFO | Enrollment-probe 15/20 | repeat=3 | K=5
+2026-11-01 14:23:23,491 | INFO | Enrollment-probe 16/20 | repeat=3 | K=10
+2026-11-01 14:23:25,353 | INFO | Enrollment-probe 17/20 | repeat=4 | K=1
+2026-11-01 14:23:27,265 | INFO | Enrollment-probe 18/20 | repeat=4 | K=3
+2026-11-01 14:23:29,139 | INFO | Enrollment-probe 19/20 | repeat=4 | K=5
+2026-11-01 14:23:30,966 | INFO | Enrollment-probe 20/20 | repeat=4 | K=10
+2026-11-01 14:23:42,737 | INFO | Hoan tat sau 0.93 phut. Ket qua: D:\Project I\ket_qua_bien_thien_noi_ca_nhan
+2026-11-01 14:23:42,741 | INFO | 
+ enrollment_size  target_far  threshold_mean  threshold_std  test_far_micro_mean  test_far_micro_std  test_tar_micro_mean  test_tar_micro_std  test_tar_macro_mean  test_tar_macro_std  variation_frr_spearman_mean  variation_frr_spearman_std  test_auc_mean  test_auc_std  test_eer_mean  test_eer_std  test_genuine_mean  test_impostor_mean
+               1       0.001        0.222421       0.002734             0.000903            0.000117             0.927792            0.008257             0.923278            0.008094                     0.671454                    0.025993       0.975562      0.003276       0.051311      0.006491           0.510365            0.008738
+               1       0.010        0.158495       0.000656             0.009192            0.000338             0.940525            0.008376             0.935787            0.008208                     0.605177                    0.017834       0.975562      0.003276       0.051311      0.006491           0.510365            0.008738
+               3       0.001        0.232431       0.002579             0.000872            0.000058             0.965211            0.000411             0.963058            0.000609                     0.614029                    0.005486       0.986472      0.000076       0.029302      0.000171           0.617267            0.010699
+               3       0.010        0.164255       0.000918             0.009384            0.000231             0.968853            0.000150             0.967033            0.000171                     0.569544                    0.004738       0.986472      0.000076       0.029302      0.000171           0.617267            0.010699
+               5       0.001        0.235735       0.001617             0.000888            0.000045             0.966439            0.000478             0.964404            0.000729                     0.588669                    0.003735       0.986635      0.000069       0.029172      0.000310           0.652246            0.011288
+               5       0.010        0.166528       0.000562             0.009317            0.000170             0.969100            0.000409             0.967236            0.000629                     0.563210                    0.005007       0.986635      0.000069       0.029172      0.000310           0.652246            0.011288
+              10       0.001        0.237562       0.000749             0.000903            0.000042             0.967190            0.000076             0.965330            0.000059                     0.574016                    0.007821       0.986779      0.000078       0.028980      0.000116           0.680899            0.011737
+              10       0.010        0.168480       0.000351             0.009229            0.000259             0.969362            0.000136             0.967570            0.000121                     0.556056                    0.008386       0.986779      0.000078       0.028980      0.000116           0.680899            0.011737

@@ -1,0 +1,13 @@
+.venv
+
+./*.pyc
+._pycache_
+
+
+archive/
+archive.zip
+
+
+casia_webface_arcface_embeddings.pkl
+embedding-casia-webpage.ipynb
+

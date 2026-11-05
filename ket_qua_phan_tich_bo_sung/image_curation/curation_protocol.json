@@ -1,0 +1,26 @@
+{
+  "purpose": "Candidate generation for manual review; no automatic deletion",
+  "cluster_method": "DBSCAN with cosine distance",
+  "cluster_similarity_threshold": 0.25,
+  "core_similarity_threshold": 0.15,
+  "min_samples": 3,
+  "flagged_identities": 126,
+  "candidate_images": 1626,
+  "confirmed_mixed_identities": [
+    "id_684",
+    "id_9401"
+  ],
+  "decision_values_identity": [
+    "pending",
+    "keep",
+    "clean_images",
+    "exclude_identity",
+    "needs_review"
+  ],
+  "decision_values_image": [
+    "pending",
+    "keep",
+    "remove",
+    "needs_review"
+  ]
+}

@@ -1,0 +1,203 @@
+2026-11-01 15:05:01,863 | INFO | 1/70 | cohort=raw | strategy=mean | K=1 | repeat=0
+2026-11-01 15:05:03,685 | INFO | 2/70 | cohort=heuristic_filtered | strategy=mean | K=1 | repeat=0
+2026-11-01 15:05:05,417 | INFO | 3/70 | cohort=raw | strategy=mean | K=3 | repeat=0
+2026-11-01 15:05:07,197 | INFO | 4/70 | cohort=raw | strategy=medoid | K=3 | repeat=0
+2026-11-01 15:05:08,994 | INFO | 5/70 | cohort=raw | strategy=trimmed_mean | K=3 | repeat=0
+2026-11-01 15:05:10,774 | INFO | 6/70 | cohort=heuristic_filtered | strategy=mean | K=3 | repeat=0
+2026-11-01 15:05:12,458 | INFO | 7/70 | cohort=raw | strategy=mean | K=5 | repeat=0
+2026-11-01 15:05:14,233 | INFO | 8/70 | cohort=raw | strategy=medoid | K=5 | repeat=0
+2026-11-01 15:05:15,991 | INFO | 9/70 | cohort=raw | strategy=trimmed_mean | K=5 | repeat=0
+2026-11-01 15:05:17,788 | INFO | 10/70 | cohort=heuristic_filtered | strategy=mean | K=5 | repeat=0
+2026-11-01 15:05:19,474 | INFO | 11/70 | cohort=raw | strategy=mean | K=10 | repeat=0
+2026-11-01 15:05:21,260 | INFO | 12/70 | cohort=raw | strategy=medoid | K=10 | repeat=0
+2026-11-01 15:05:23,054 | INFO | 13/70 | cohort=raw | strategy=trimmed_mean | K=10 | repeat=0
+2026-11-01 15:05:24,864 | INFO | 14/70 | cohort=heuristic_filtered | strategy=mean | K=10 | repeat=0
+2026-11-01 15:05:26,575 | INFO | 15/70 | cohort=raw | strategy=mean | K=1 | repeat=1
+2026-11-01 15:05:28,380 | INFO | 16/70 | cohort=heuristic_filtered | strategy=mean | K=1 | repeat=1
+2026-11-01 15:05:30,198 | INFO | 17/70 | cohort=raw | strategy=mean | K=3 | repeat=1
+2026-11-01 15:05:32,010 | INFO | 18/70 | cohort=raw | strategy=medoid | K=3 | repeat=1
+2026-11-01 15:05:33,850 | INFO | 19/70 | cohort=raw | strategy=trimmed_mean | K=3 | repeat=1
+2026-11-01 15:05:35,706 | INFO | 20/70 | cohort=heuristic_filtered | strategy=mean | K=3 | repeat=1
+2026-11-01 15:05:37,449 | INFO | 21/70 | cohort=raw | strategy=mean | K=5 | repeat=1
+2026-11-01 15:05:39,260 | INFO | 22/70 | cohort=raw | strategy=medoid | K=5 | repeat=1
+2026-11-01 15:05:41,088 | INFO | 23/70 | cohort=raw | strategy=trimmed_mean | K=5 | repeat=1
+2026-11-01 15:05:42,950 | INFO | 24/70 | cohort=heuristic_filtered | strategy=mean | K=5 | repeat=1
+2026-11-01 15:05:44,681 | INFO | 25/70 | cohort=raw | strategy=mean | K=10 | repeat=1
+2026-11-01 15:05:46,513 | INFO | 26/70 | cohort=raw | strategy=medoid | K=10 | repeat=1
+2026-11-01 15:05:48,373 | INFO | 27/70 | cohort=raw | strategy=trimmed_mean | K=10 | repeat=1
+2026-11-01 15:05:50,202 | INFO | 28/70 | cohort=heuristic_filtered | strategy=mean | K=10 | repeat=1
+2026-11-01 15:05:51,929 | INFO | 29/70 | cohort=raw | strategy=mean | K=1 | repeat=2
+2026-11-01 15:05:53,722 | INFO | 30/70 | cohort=heuristic_filtered | strategy=mean | K=1 | repeat=2
+2026-11-01 15:05:55,419 | INFO | 31/70 | cohort=raw | strategy=mean | K=3 | repeat=2
+2026-11-01 15:05:57,251 | INFO | 32/70 | cohort=raw | strategy=medoid | K=3 | repeat=2
+2026-11-01 15:05:59,126 | INFO | 33/70 | cohort=raw | strategy=trimmed_mean | K=3 | repeat=2
+2026-11-01 15:06:00,991 | INFO | 34/70 | cohort=heuristic_filtered | strategy=mean | K=3 | repeat=2
+2026-11-01 15:06:02,788 | INFO | 35/70 | cohort=raw | strategy=mean | K=5 | repeat=2
+2026-11-01 15:06:04,665 | INFO | 36/70 | cohort=raw | strategy=medoid | K=5 | repeat=2
+2026-11-01 15:06:06,541 | INFO | 37/70 | cohort=raw | strategy=trimmed_mean | K=5 | repeat=2
+2026-11-01 15:06:08,413 | INFO | 38/70 | cohort=heuristic_filtered | strategy=mean | K=5 | repeat=2
+2026-11-01 15:06:10,109 | INFO | 39/70 | cohort=raw | strategy=mean | K=10 | repeat=2
+2026-11-01 15:06:11,922 | INFO | 40/70 | cohort=raw | strategy=medoid | K=10 | repeat=2
+2026-11-01 15:06:13,765 | INFO | 41/70 | cohort=raw | strategy=trimmed_mean | K=10 | repeat=2
+2026-11-01 15:06:15,617 | INFO | 42/70 | cohort=heuristic_filtered | strategy=mean | K=10 | repeat=2
+2026-11-01 15:06:17,404 | INFO | 43/70 | cohort=raw | strategy=mean | K=1 | repeat=3
+2026-11-01 15:06:19,370 | INFO | 44/70 | cohort=heuristic_filtered | strategy=mean | K=1 | repeat=3
+2026-11-01 15:06:21,263 | INFO | 45/70 | cohort=raw | strategy=mean | K=3 | repeat=3
+2026-11-01 15:06:23,211 | INFO | 46/70 | cohort=raw | strategy=medoid | K=3 | repeat=3
+2026-11-01 15:06:25,165 | INFO | 47/70 | cohort=raw | strategy=trimmed_mean | K=3 | repeat=3
+2026-11-01 15:06:27,085 | INFO | 48/70 | cohort=heuristic_filtered | strategy=mean | K=3 | repeat=3
+2026-11-01 15:06:28,884 | INFO | 49/70 | cohort=raw | strategy=mean | K=5 | repeat=3
+2026-11-01 15:06:30,750 | INFO | 50/70 | cohort=raw | strategy=medoid | K=5 | repeat=3
+2026-11-01 15:06:32,598 | INFO | 51/70 | cohort=raw | strategy=trimmed_mean | K=5 | repeat=3
+2026-11-01 15:06:34,469 | INFO | 52/70 | cohort=heuristic_filtered | strategy=mean | K=5 | repeat=3
+2026-11-01 15:06:36,208 | INFO | 53/70 | cohort=raw | strategy=mean | K=10 | repeat=3
+2026-11-01 15:06:38,039 | INFO | 54/70 | cohort=raw | strategy=medoid | K=10 | repeat=3
+2026-11-01 15:06:39,889 | INFO | 55/70 | cohort=raw | strategy=trimmed_mean | K=10 | repeat=3
+2026-11-01 15:06:41,769 | INFO | 56/70 | cohort=heuristic_filtered | strategy=mean | K=10 | repeat=3
+2026-11-01 15:06:44,289 | INFO | 57/70 | cohort=raw | strategy=mean | K=1 | repeat=4
+2026-11-01 15:06:46,953 | INFO | 58/70 | cohort=heuristic_filtered | strategy=mean | K=1 | repeat=4
+2026-11-01 15:06:49,475 | INFO | 59/70 | cohort=raw | strategy=mean | K=3 | repeat=4
+2026-11-01 15:06:52,085 | INFO | 60/70 | cohort=raw | strategy=medoid | K=3 | repeat=4
+2026-11-01 15:06:54,723 | INFO | 61/70 | cohort=raw | strategy=trimmed_mean | K=3 | repeat=4
+2026-11-01 15:06:57,448 | INFO | 62/70 | cohort=heuristic_filtered | strategy=mean | K=3 | repeat=4
+2026-11-01 15:06:59,849 | INFO | 63/70 | cohort=raw | strategy=mean | K=5 | repeat=4
+2026-11-01 15:07:02,482 | INFO | 64/70 | cohort=raw | strategy=medoid | K=5 | repeat=4
+2026-11-01 15:07:05,227 | INFO | 65/70 | cohort=raw | strategy=trimmed_mean | K=5 | repeat=4
+2026-11-01 15:07:07,878 | INFO | 66/70 | cohort=heuristic_filtered | strategy=mean | K=5 | repeat=4
+2026-11-01 15:07:10,490 | INFO | 67/70 | cohort=raw | strategy=mean | K=10 | repeat=4
+2026-11-01 15:07:13,071 | INFO | 68/70 | cohort=raw | strategy=medoid | K=10 | repeat=4
+2026-11-01 15:07:15,584 | INFO | 69/70 | cohort=raw | strategy=trimmed_mean | K=10 | repeat=4
+2026-11-01 15:07:18,235 | INFO | 70/70 | cohort=heuristic_filtered | strategy=mean | K=10 | repeat=4
+2026-11-01 15:07:21,463 | INFO | Hoan tat sau 2.98 phut
+2026-11-01 15:07:21,468 | INFO | 
+            cohort template_strategy  enrollment_size  target_far  development_identities  test_identities  threshold_mean  threshold_std  test_far_mean  test_far_std  test_tar_mean  test_tar_std  test_eer_mean  test_eer_std  test_auc_mean  test_genuine_mean
+heuristic_filtered              mean                1       0.001                     243              552        0.225322       0.002616       0.000903      0.000097       0.939301      0.005443       0.044605      0.004262       0.979011           0.521895
+heuristic_filtered              mean                3       0.001                     243              552        0.234104       0.003416       0.000905      0.000113       0.972644      0.000705       0.023307      0.000250       0.989428           0.628744
+heuristic_filtered              mean                5       0.001                     243              552        0.237100       0.001717       0.000973      0.000073       0.973614      0.000077       0.023148      0.000049       0.989442           0.661802
+heuristic_filtered              mean               10       0.001                     243              552        0.243291       0.001496       0.000820      0.000068       0.973887      0.000127       0.023089      0.000188       0.989539           0.688996
+heuristic_filtered              mean                1       0.010                     243              552        0.160056       0.000976       0.009312      0.000355       0.949578      0.004666       0.044605      0.004262       0.979011           0.521895
+heuristic_filtered              mean                3       0.010                     243              552        0.165436       0.001042       0.009542      0.000345       0.975525      0.000232       0.023307      0.000250       0.989428           0.628744
+heuristic_filtered              mean                5       0.010                     243              552        0.167823       0.000609       0.009628      0.000127       0.975838      0.000149       0.023148      0.000049       0.989442           0.661802
+heuristic_filtered              mean               10       0.010                     243              552        0.169645       0.000680       0.009586      0.000273       0.975980      0.000115       0.023089      0.000188       0.989539           0.688996
+               raw              mean                1       0.001                     276              645        0.219047       0.002510       0.001014      0.000067       0.925449      0.008909       0.055506      0.007606       0.972221           0.510608
+               raw              mean                3       0.001                     276              645        0.230846       0.001098       0.000919      0.000046       0.965251      0.000827       0.029384      0.000267       0.986498           0.617827
+               raw            medoid                3       0.001                     276              645        0.224753       0.002664       0.000824      0.000095       0.957681      0.002662       0.033738      0.002055       0.984490           0.558259
+               raw      trimmed_mean                3       0.001                     276              645        0.228465       0.001702       0.000912      0.000075       0.963705      0.000785       0.030443      0.000619       0.985801           0.607621
+               raw              mean                5       0.001                     276              645        0.233237       0.001904       0.000933      0.000100       0.966727      0.000212       0.028968      0.000113       0.986675           0.651181
+               raw            medoid                5       0.001                     276              645        0.220830       0.001236       0.000986      0.000058       0.963377      0.000771       0.030441      0.000733       0.985797           0.581298
+               raw      trimmed_mean                5       0.001                     276              645        0.233978       0.000952       0.000846      0.000030       0.966194      0.000167       0.029353      0.000087       0.986370           0.652544
+               raw              mean               10       0.001                     276              645        0.238045       0.002159       0.000894      0.000106       0.967237      0.000252       0.028897      0.000184       0.986822           0.680960
+               raw            medoid               10       0.001                     276              645        0.223781       0.003818       0.000884      0.000130       0.964544      0.000330       0.029801      0.000051       0.986015           0.599047
+               raw      trimmed_mean               10       0.001                     276              645        0.236488       0.003624       0.000910      0.000147       0.966788      0.000154       0.029253      0.000099       0.986456           0.681290
+               raw              mean                1       0.010                     276              645        0.157855       0.000755       0.009507      0.000339       0.936318      0.008959       0.055506      0.007606       0.972221           0.510608
+               raw              mean                3       0.010                     276              645        0.163631       0.000993       0.009601      0.000365       0.968815      0.000409       0.029384      0.000267       0.986498           0.617827
+               raw            medoid                3       0.010                     276              645        0.158340       0.000983       0.009516      0.000450       0.963603      0.002404       0.033738      0.002055       0.984490           0.558259
+               raw      trimmed_mean                3       0.010                     276              645        0.162467       0.000609       0.009308      0.000179       0.967644      0.000594       0.030443      0.000619       0.985801           0.607621
+               raw              mean                5       0.010                     276              645        0.165720       0.000865       0.009611      0.000421       0.969390      0.000129       0.028968      0.000113       0.986675           0.651181
+               raw            medoid                5       0.010                     276              645        0.158846       0.000437       0.009568      0.000229       0.967514      0.000744       0.030441      0.000733       0.985797           0.581298
+               raw      trimmed_mean                5       0.010                     276              645        0.165028       0.000635       0.009398      0.000363       0.968977      0.000134       0.029353      0.000087       0.986370           0.652544
+               raw              mean               10       0.010                     276              645        0.168373       0.000695       0.009336      0.000276       0.969449      0.000254       0.028897      0.000184       0.986822           0.680960
+               raw            medoid               10       0.010                     276              645        0.158877       0.000709       0.009503      0.000251       0.968348      0.000118       0.029801      0.000051       0.986015           0.599047
+               raw      trimmed_mean               10       0.010                     276              645        0.166907       0.000824       0.009422      0.000335       0.969121      0.000121       0.029253      0.000099       0.986456           0.681290
+2026-11-01 15:07:51,577 | INFO | Da co 11 review contact sheets; bo qua tao lai.
+2026-11-01 15:07:51,623 | INFO | 1/70 | cohort=raw | strategy=mean | K=1 | repeat=0
+2026-11-01 15:07:53,446 | INFO | 2/70 | cohort=heuristic_filtered | strategy=mean | K=1 | repeat=0
+2026-11-01 15:07:55,241 | INFO | 3/70 | cohort=raw | strategy=mean | K=3 | repeat=0
+2026-11-01 15:07:57,075 | INFO | 4/70 | cohort=raw | strategy=medoid | K=3 | repeat=0
+2026-11-01 15:07:58,930 | INFO | 5/70 | cohort=raw | strategy=trimmed_mean | K=3 | repeat=0
+2026-11-01 15:08:00,787 | INFO | 6/70 | cohort=heuristic_filtered | strategy=mean | K=3 | repeat=0
+2026-11-01 15:08:02,560 | INFO | 7/70 | cohort=raw | strategy=mean | K=5 | repeat=0
+2026-11-01 15:08:04,392 | INFO | 8/70 | cohort=raw | strategy=medoid | K=5 | repeat=0
+2026-11-01 15:08:06,254 | INFO | 9/70 | cohort=raw | strategy=trimmed_mean | K=5 | repeat=0
+2026-11-01 15:08:08,221 | INFO | 10/70 | cohort=heuristic_filtered | strategy=mean | K=5 | repeat=0
+2026-11-01 15:08:10,087 | INFO | 11/70 | cohort=raw | strategy=mean | K=10 | repeat=0
+2026-11-01 15:08:11,913 | INFO | 12/70 | cohort=raw | strategy=medoid | K=10 | repeat=0
+2026-11-01 15:08:13,741 | INFO | 13/70 | cohort=raw | strategy=trimmed_mean | K=10 | repeat=0
+2026-11-01 15:08:15,605 | INFO | 14/70 | cohort=heuristic_filtered | strategy=mean | K=10 | repeat=0
+2026-11-01 15:08:17,364 | INFO | 15/70 | cohort=raw | strategy=mean | K=1 | repeat=1
+2026-11-01 15:08:19,226 | INFO | 16/70 | cohort=heuristic_filtered | strategy=mean | K=1 | repeat=1
+2026-11-01 15:08:21,006 | INFO | 17/70 | cohort=raw | strategy=mean | K=3 | repeat=1
+2026-11-01 15:08:22,877 | INFO | 18/70 | cohort=raw | strategy=medoid | K=3 | repeat=1
+2026-11-01 15:08:24,694 | INFO | 19/70 | cohort=raw | strategy=trimmed_mean | K=3 | repeat=1
+2026-11-01 15:08:26,563 | INFO | 20/70 | cohort=heuristic_filtered | strategy=mean | K=3 | repeat=1
+2026-11-01 15:08:28,335 | INFO | 21/70 | cohort=raw | strategy=mean | K=5 | repeat=1
+2026-11-01 15:08:30,196 | INFO | 22/70 | cohort=raw | strategy=medoid | K=5 | repeat=1
+2026-11-01 15:08:32,039 | INFO | 23/70 | cohort=raw | strategy=trimmed_mean | K=5 | repeat=1
+2026-11-01 15:08:33,934 | INFO | 24/70 | cohort=heuristic_filtered | strategy=mean | K=5 | repeat=1
+2026-11-01 15:08:35,738 | INFO | 25/70 | cohort=raw | strategy=mean | K=10 | repeat=1
+2026-11-01 15:08:37,532 | INFO | 26/70 | cohort=raw | strategy=medoid | K=10 | repeat=1
+2026-11-01 15:08:39,354 | INFO | 27/70 | cohort=raw | strategy=trimmed_mean | K=10 | repeat=1
+2026-11-01 15:08:41,171 | INFO | 28/70 | cohort=heuristic_filtered | strategy=mean | K=10 | repeat=1
+2026-11-01 15:08:42,918 | INFO | 29/70 | cohort=raw | strategy=mean | K=1 | repeat=2
+2026-11-01 15:08:44,751 | INFO | 30/70 | cohort=heuristic_filtered | strategy=mean | K=1 | repeat=2
+2026-11-01 15:08:46,503 | INFO | 31/70 | cohort=raw | strategy=mean | K=3 | repeat=2
+2026-11-01 15:08:48,363 | INFO | 32/70 | cohort=raw | strategy=medoid | K=3 | repeat=2
+2026-11-01 15:08:50,374 | INFO | 33/70 | cohort=raw | strategy=trimmed_mean | K=3 | repeat=2
+2026-11-01 15:08:53,081 | INFO | 34/70 | cohort=heuristic_filtered | strategy=mean | K=3 | repeat=2
+2026-11-01 15:08:55,605 | INFO | 35/70 | cohort=raw | strategy=mean | K=5 | repeat=2
+2026-11-01 15:08:57,992 | INFO | 36/70 | cohort=raw | strategy=medoid | K=5 | repeat=2
+2026-11-01 15:09:00,592 | INFO | 37/70 | cohort=raw | strategy=trimmed_mean | K=5 | repeat=2
+2026-11-01 15:09:03,361 | INFO | 38/70 | cohort=heuristic_filtered | strategy=mean | K=5 | repeat=2
+2026-11-01 15:09:05,856 | INFO | 39/70 | cohort=raw | strategy=mean | K=10 | repeat=2
+2026-11-01 15:09:08,355 | INFO | 40/70 | cohort=raw | strategy=medoid | K=10 | repeat=2
+2026-11-01 15:09:10,744 | INFO | 41/70 | cohort=raw | strategy=trimmed_mean | K=10 | repeat=2
+2026-11-01 15:09:13,330 | INFO | 42/70 | cohort=heuristic_filtered | strategy=mean | K=10 | repeat=2
+2026-11-01 15:09:15,527 | INFO | 43/70 | cohort=raw | strategy=mean | K=1 | repeat=3
+2026-11-01 15:09:17,347 | INFO | 44/70 | cohort=heuristic_filtered | strategy=mean | K=1 | repeat=3
+2026-11-01 15:09:19,065 | INFO | 45/70 | cohort=raw | strategy=mean | K=3 | repeat=3
+2026-11-01 15:09:20,894 | INFO | 46/70 | cohort=raw | strategy=medoid | K=3 | repeat=3
+2026-11-01 15:09:22,732 | INFO | 47/70 | cohort=raw | strategy=trimmed_mean | K=3 | repeat=3
+2026-11-01 15:09:24,563 | INFO | 48/70 | cohort=heuristic_filtered | strategy=mean | K=3 | repeat=3
+2026-11-01 15:09:26,355 | INFO | 49/70 | cohort=raw | strategy=mean | K=5 | repeat=3
+2026-11-01 15:09:28,185 | INFO | 50/70 | cohort=raw | strategy=medoid | K=5 | repeat=3
+2026-11-01 15:09:29,992 | INFO | 51/70 | cohort=raw | strategy=trimmed_mean | K=5 | repeat=3
+2026-11-01 15:09:31,899 | INFO | 52/70 | cohort=heuristic_filtered | strategy=mean | K=5 | repeat=3
+2026-11-01 15:09:33,648 | INFO | 53/70 | cohort=raw | strategy=mean | K=10 | repeat=3
+2026-11-01 15:09:35,455 | INFO | 54/70 | cohort=raw | strategy=medoid | K=10 | repeat=3
+2026-11-01 15:09:37,311 | INFO | 55/70 | cohort=raw | strategy=trimmed_mean | K=10 | repeat=3
+2026-11-01 15:09:39,146 | INFO | 56/70 | cohort=heuristic_filtered | strategy=mean | K=10 | repeat=3
+2026-11-01 15:09:40,871 | INFO | 57/70 | cohort=raw | strategy=mean | K=1 | repeat=4
+2026-11-01 15:09:42,702 | INFO | 58/70 | cohort=heuristic_filtered | strategy=mean | K=1 | repeat=4
+2026-11-01 15:09:44,465 | INFO | 59/70 | cohort=raw | strategy=mean | K=3 | repeat=4
+2026-11-01 15:09:46,281 | INFO | 60/70 | cohort=raw | strategy=medoid | K=3 | repeat=4
+2026-11-01 15:09:48,138 | INFO | 61/70 | cohort=raw | strategy=trimmed_mean | K=3 | repeat=4
+2026-11-01 15:09:49,986 | INFO | 62/70 | cohort=heuristic_filtered | strategy=mean | K=3 | repeat=4
+2026-11-01 15:09:51,747 | INFO | 63/70 | cohort=raw | strategy=mean | K=5 | repeat=4
+2026-11-01 15:09:53,566 | INFO | 64/70 | cohort=raw | strategy=medoid | K=5 | repeat=4
+2026-11-01 15:09:55,389 | INFO | 65/70 | cohort=raw | strategy=trimmed_mean | K=5 | repeat=4
+2026-11-01 15:09:57,245 | INFO | 66/70 | cohort=heuristic_filtered | strategy=mean | K=5 | repeat=4
+2026-11-01 15:09:59,000 | INFO | 67/70 | cohort=raw | strategy=mean | K=10 | repeat=4
+2026-11-01 15:10:00,817 | INFO | 68/70 | cohort=raw | strategy=medoid | K=10 | repeat=4
+2026-11-01 15:10:02,652 | INFO | 69/70 | cohort=raw | strategy=trimmed_mean | K=10 | repeat=4
+2026-11-01 15:10:04,483 | INFO | 70/70 | cohort=heuristic_filtered | strategy=mean | K=10 | repeat=4
+2026-11-01 15:10:06,806 | INFO | Hoan tat sau 2.26 phut
+2026-11-01 15:10:06,810 | INFO | 
+            cohort template_strategy  enrollment_size  target_far  development_identities  test_identities  threshold_mean  threshold_std  test_far_mean  test_far_std  test_tar_mean  test_tar_std  test_eer_mean  test_eer_std  test_auc_mean  test_genuine_mean
+heuristic_filtered              mean                1       0.001                     243              552        0.225508       0.002708       0.000844      0.000091       0.938900      0.008943       0.045288      0.008344       0.978799           0.519888
+heuristic_filtered              mean                3       0.001                     243              552        0.234028       0.001895       0.000925      0.000044       0.971560      0.002604       0.023599      0.000684       0.989271           0.629020
+heuristic_filtered              mean                5       0.001                     243              552        0.237624       0.000770       0.000907      0.000051       0.973655      0.000135       0.023104      0.000119       0.989508           0.661435
+heuristic_filtered              mean               10       0.001                     243              552        0.242372       0.002144       0.000830      0.000084       0.973935      0.000150       0.023069      0.000114       0.989516           0.688945
+heuristic_filtered              mean                1       0.010                     243              552        0.159758       0.000860       0.009223      0.000507       0.949255      0.008974       0.045288      0.008344       0.978799           0.519888
+heuristic_filtered              mean                3       0.010                     243              552        0.166310       0.000956       0.009365      0.000254       0.975057      0.001181       0.023599      0.000684       0.989271           0.629020
+heuristic_filtered              mean                5       0.010                     243              552        0.168092       0.000469       0.009423      0.000281       0.975910      0.000054       0.023104      0.000119       0.989508           0.661435
+heuristic_filtered              mean               10       0.010                     243              552        0.169770       0.000746       0.009532      0.000308       0.975967      0.000133       0.023069      0.000114       0.989516           0.688945
+               raw              mean                1       0.001                     276              645        0.222421       0.002734       0.000903      0.000117       0.927792      0.008257       0.051311      0.006491       0.975562           0.510365
+               raw              mean                3       0.001                     276              645        0.232431       0.002579       0.000872      0.000058       0.965211      0.000411       0.029302      0.000171       0.986472           0.617267
+               raw            medoid                3       0.001                     276              645        0.222840       0.003392       0.000882      0.000115       0.959763      0.000404       0.031695      0.000359       0.985203           0.558200
+               raw      trimmed_mean                3       0.001                     276              645        0.229488       0.004866       0.000887      0.000142       0.963173      0.000774       0.030973      0.000522       0.985573           0.606180
+               raw              mean                5       0.001                     276              645        0.235735       0.001617       0.000888      0.000045       0.966439      0.000478       0.029172      0.000310       0.986635           0.652246
+               raw            medoid                5       0.001                     276              645        0.223074       0.002746       0.000889      0.000071       0.963253      0.000679       0.030273      0.000317       0.985890           0.581897
+               raw      trimmed_mean                5       0.001                     276              645        0.234629       0.001722       0.000893      0.000048       0.966035      0.000390       0.029573      0.000368       0.986241           0.652540
+               raw              mean               10       0.001                     276              645        0.237562       0.000749       0.000903      0.000042       0.967190      0.000076       0.028980      0.000116       0.986779           0.680899
+               raw            medoid               10       0.001                     276              645        0.224412       0.002149       0.000822      0.000072       0.964375      0.000258       0.029967      0.000088       0.986045           0.599603
+               raw      trimmed_mean               10       0.001                     276              645        0.236569       0.001101       0.000876      0.000066       0.966810      0.000089       0.029277      0.000117       0.986396           0.681059
+               raw              mean                1       0.010                     276              645        0.158495       0.000656       0.009192      0.000338       0.940525      0.008376       0.051311      0.006491       0.975562           0.510365
+               raw              mean                3       0.010                     276              645        0.164255       0.000918       0.009384      0.000231       0.968853      0.000150       0.029302      0.000171       0.986472           0.617267
+               raw            medoid                3       0.010                     276              645        0.158771       0.000700       0.009464      0.000215       0.965696      0.000470       0.031695      0.000359       0.985203           0.558200
+               raw      trimmed_mean                3       0.010                     276              645        0.162382       0.001015       0.009359      0.000350       0.967067      0.000576       0.030973      0.000522       0.985573           0.606180
+               raw              mean                5       0.010                     276              645        0.166528       0.000562       0.009317      0.000170       0.969100      0.000409       0.029172      0.000310       0.986635           0.652246
+               raw            medoid                5       0.010                     276              645        0.159037       0.000497       0.009401      0.000234       0.967633      0.000404       0.030273      0.000317       0.985890           0.581897
+               raw      trimmed_mean                5       0.010                     276              645        0.165478       0.000557       0.009377      0.000149       0.968770      0.000385       0.029573      0.000368       0.986241           0.652540
+               raw              mean               10       0.010                     276              645        0.168480       0.000351       0.009229      0.000259       0.969362      0.000136       0.028980      0.000116       0.986779           0.680899
+               raw            medoid               10       0.010                     276              645        0.159127       0.000578       0.009465      0.000203       0.968192      0.000107       0.029967      0.000088       0.986045           0.599603
+               raw      trimmed_mean               10       0.010                     276              645        0.167091       0.000390       0.009299      0.000381       0.969126      0.000084       0.029277      0.000117       0.986396           0.681059

@@ -1,0 +1,40 @@
+{
+  "warning": "heuristic_filtered is sensitivity analysis, not ground-truth clean",
+  "validation": {
+    "identities": 921,
+    "embeddings": 180600,
+    "embedding_dimension": 512,
+    "source_dtypes": [
+      "float32"
+    ],
+    "images_per_identity_min": 100,
+    "images_per_identity_median": 157.0,
+    "images_per_identity_mean": 196.0912052117264,
+    "images_per_identity_max": 802,
+    "embedding_norm_min": 0.9999998211860657,
+    "embedding_norm_mean": 0.9999999825829683,
+    "embedding_norm_max": 1.0000001192092896,
+    "nonfinite_values": 0,
+    "duplicate_name_identities": []
+  },
+  "raw_development_identities": 276,
+  "raw_test_identities": 645,
+  "filtered_development_identities": 243,
+  "filtered_test_identities": 552,
+  "flagged_identities": 126,
+  "config": {
+    "embeddings": "casia_webface_arcface_embeddings.pkl",
+    "dataset": "archive\\webface_112x112",
+    "main_results": "ket_qua_bien_thien_noi_ca_nhan",
+    "output": "ket_qua_phan_tich_bo_sung",
+    "seed": 42,
+    "repeats": 5,
+    "dev_impostor_pairs": 200000,
+    "test_impostor_pairs": 500000,
+    "pair_chunk_size": 25000,
+    "target_fars": [
+      0.01,
+      0.001
+    ]
+  }
+}
