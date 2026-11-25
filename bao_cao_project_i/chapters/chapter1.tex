@@ -1,0 +1,147 @@
+\chapter{GIỚI THIỆU ĐỀ TÀI}
+\label{chap:introduction}
+
+\section{Bối cảnh nghiên cứu}
+
+Xác thực danh tính qua khuôn mặt là bài toán quyết định hai ảnh hoặc hai tập ảnh có thuộc cùng một người
+hay không. Khác với bài toán nhận dạng đóng, hệ thống xác thực không cần gán khuôn mặt vào một danh sách
+lớp cố định; nó so sánh probe với template đã đăng ký và đưa ra quyết định theo một threshold. Cách tiếp
+cận dựa trên embedding sâu, tiêu biểu như FaceNet và ArcFace, biến mỗi ảnh khuôn mặt thành một vector đặc
+trưng có chiều cố định, trong đó khoảng cách hoặc góc giữa các vector phản ánh mức tương đồng danh tính
+\cite{schroff2015facenet,deng2019arcface}. Nhờ đó, quy trình xác thực có thể được triển khai bằng cosine
+similarity và một ngưỡng quyết định tương đối đơn giản.
+
+Mặc dù embedding hiện đại có khả năng phân biệt cao, các ảnh của cùng một người không quy về một điểm
+duy nhất. Góc quay đầu, biểu cảm, chiếu sáng, tuổi, độ phân giải, che khuất, trang điểm, chất lượng căn
+chỉnh và điều kiện camera làm embedding thay đổi. Tập hợp các thay đổi đó được gọi là \emph{biến thiên
+nội cá nhân} (intra-personal variation). Trong một phiên xác thực, chỉ cần ảnh enrollment hoặc probe rơi
+vào trạng thái ít điển hình, genuine score có thể giảm xuống dưới threshold và gây ra false rejection.
+Do đó, hiệu năng trung bình của backbone không mô tả đầy đủ rủi ro vận hành ở cấp từng người.
+
+Một giải pháp trực tiếp là đăng ký nhiều ảnh và lấy trung bình embedding. Nếu các sai lệch do trạng thái
+ảnh có xu hướng bù trừ, centroid nhiều ảnh sẽ ổn định hơn một ảnh đơn. Tuy nhiên, cách này đặt ra ba câu
+hỏi. Thứ nhất, cần bao nhiêu ảnh để phần lớn lợi ích đã xuất hiện? Thứ hai, identity có biến thiên cao có
+hưởng lợi nhiều hơn không? Thứ ba, ngoài centroid, hình dạng phân bố của các embedding quanh centroid có
+chứa thông tin danh tính bổ sung hay chỉ là nhiễu?
+
+Các câu hỏi trên có ý nghĩa cả về thực tiễn và học thuật. Về thực tiễn, số ảnh enrollment ảnh hưởng trực
+tiếp đến trải nghiệm người dùng, chi phí lưu trữ và quy trình thu nhận. Về học thuật, việc kiểm tra moment
+bậc hai giúp xác định liệu biến thiên có cấu trúc riêng theo identity hay không. Một kết quả dương ở bài
+toán nhận diện covariance nhưng âm ở verification vẫn có giá trị: nó chỉ ra rằng tín hiệu tồn tại nhưng
+metric hiện tại chưa chắc sử dụng đúng tín hiệu cho quyết định xác thực.
+
+\section{Vấn đề nghiên cứu}
+
+Đề tài bắt đầu từ nhận định rằng một embedding pretrained tốt không loại bỏ hoàn toàn biến thiên nội cá
+nhân. Thay vì huấn luyện lại backbone, nghiên cứu giữ cố định ArcFace và phân tích cấu trúc của embedding.
+Lựa chọn này giúp cô lập tác động của multi-image enrollment và mô hình thống kê, đồng thời giảm chi phí
+tính toán và hạn chế nguy cơ diễn giải nhầm lợi ích do backbone mới.
+
+Hai câu hỏi nghiên cứu chính được phát biểu như sau.
+
+\begin{researchbox}
+\textbf{RQ1.} Mức biến thiên nội cá nhân trong không gian ArcFace có liên hệ như thế nào với false
+rejection, và việc tăng số ảnh enrollment từ một lên nhiều ảnh giúp giảm lỗi đến mức nào?
+
+\medskip
+\textbf{RQ2.} Sau khi loại mean identity, covariance của residual có còn chứa cấu trúc liên quan đến
+danh tính hay không; nếu có, cấu trúc đó có cải thiện verification so với centroid không?
+\end{researchbox}
+
+RQ1 tập trung vào lợi ích thực tiễn của multi-image enrollment. RQ2 tách hai khẳng định thường bị gộp
+nhầm: ``có thông tin'' và ``có ích cho verification''. Một descriptor có thể nhận diện cặp covariance
+cùng identity tốt nhưng không tạo ra ranking score phù hợp ở vùng FAR rất thấp. Vì vậy, nghiên cứu thiết
+kế riêng một variation-signature experiment và một verification experiment.
+
+\section{Mục tiêu nghiên cứu}
+
+Mục tiêu tổng quát của đề tài là xây dựng một quy trình mô hình hóa thống kê biến thiên nội cá nhân và
+đánh giá tác động của biến thiên đối với xác thực khuôn mặt. Các mục tiêu cụ thể gồm:
+
+\begin{enumerate}[label=\arabic*)]
+  \item kiểm tra schema, chuẩn vector, số ảnh và chất lượng nhãn của tập embedding;
+  \item xây dựng các chỉ số định lượng mức phân tán của mỗi identity quanh centroid;
+  \item phân tích mối liên hệ giữa variation score và FRR;
+  \item đánh giá công bằng các cấu hình enrollment $K\in\{1,3,5,10\}$ bằng protocol ghép cặp;
+  \item ước lượng moment bậc hai bằng sample covariance, diagonal variance và Ledoit--Wolf shrinkage;
+  \item kiểm tra tín hiệu identity của covariance bằng hai tập ảnh độc lập;
+  \item đánh giá global covariance, personal covariance và score fusion trong single-probe verification;
+  \item thực hiện robustness controls theo số ảnh, số chiều PCA, label shuffle và near-duplicate filter;
+  \item kiểm tra set-to-set verification khi cả enrollment và probe đều có nhiều ảnh;
+  \item đề xuất cấu hình triển khai cân bằng giữa hiệu năng và chi phí.
+\end{enumerate}
+
+\section{Phạm vi và giả định}
+
+Đề tài sử dụng embedding 512 chiều đã được trích bằng ArcFace pretrained. Backbone không được fine-tune
+và không có mô hình ảnh mới được huấn luyện. Phạm vi này có chủ đích: nghiên cứu không so sánh nhiều
+backbone mà tập trung vào thống kê biến thiên trên một không gian biểu diễn cố định.
+
+Dữ liệu gốc là CASIA-WebFace, một tập dữ liệu web quy mô lớn được xây dựng cho học biểu diễn khuôn mặt
+\cite{yi2014casia}. Để bảo đảm đủ mẫu cho covariance và các tập ảnh rời nhau, chỉ identity có ít nhất 100
+ảnh được đưa vào cohort ban đầu. Sau kiểm tra nhiễu nhãn, cohort chính còn 795 identity. Kết luận của đề
+tài vì vậy áp dụng trực tiếp cho cohort và protocol đã xây dựng; không được hiểu như tuyên bố phổ quát cho
+mọi tập dữ liệu, backbone hay điều kiện camera.
+
+Các identity được tách development/test độc lập. Mọi biến đổi không gian, feature normalization, fusion
+weight và deployable threshold đều chỉ được học từ development. Test threshold chỉ xuất hiện trong bảng
+\method{test\_far\_matched\_diagnostic}, dùng cho phân tích hậu kiểm tại cùng FAR và không được coi là
+ngưỡng triển khai.
+
+\section{Đóng góp của đề tài}
+
+Đề tài có năm đóng góp chính.
+
+\subsection{Quy trình làm sạch nhãn có kiểm soát}
+
+Từ 921 identity ban đầu, các heuristic dựa trên tail similarity, tỷ lệ genuine pair bất thường và ảnh
+ngoại lai được dùng để ưu tiên kiểm tra. Người thực hiện đã xác nhận trực tiếp rằng nhiều thư mục chứa ảnh
+người khác. Tổng cộng 126 identity có mức rủi ro critical, high hoặc medium được loại. Quyết định này
+được lưu thành manifest thay vì xóa dữ liệu nguồn, giúp truy vết đầy đủ cohort cuối cùng.
+
+\subsection{Định lượng biến thiên ở cấp identity}
+
+Nghiên cứu xây dựng \variationScore, thống kê cosine tới centroid, genuine-pair distribution và các chỉ
+số tail. Các chỉ số không chỉ dùng để xếp hạng identity; chúng được nối với per-identity FRR để kiểm tra
+biến thiên có dự báo lỗi xác thực hay không.
+
+\subsection{Paired enrollment protocol}
+
+Các cấu hình $K$ dùng cùng permutation, cùng probe sau vị trí enrollment tối đa và cùng impostor pairs.
+Thiết kế nested này loại bỏ phần lớn phương sai do thay probe khi so sánh $K=1$ với $K=3$. Phân tích
+transition còn cho biết một probe cụ thể được cứu, không đổi hay trở nên xấu hơn.
+
+\subsection{Tách tín hiệu covariance khỏi utility verification}
+
+Variation-signature experiment loại mean của từng tập, chỉ giữ covariance descriptor. Verification
+experiment lại hỏi covariance có bổ sung cho centroid ở FAR thấp không. Việc tách này tránh suy luận sai
+rằng retrieval AUC cao đương nhiên dẫn tới TAR cao.
+
+\subsection{Robustness và negative controls}
+
+Tín hiệu covariance được kiểm tra trên lưới PCA 16/32/64 chiều và set size 5/10/15/25/50. Label shuffle
+kiểm tra pipeline có tự tạo ra matching signal không. Near-duplicate filter kiểm tra kết quả có bị chi
+phối bởi ảnh lặp hay không. Set-to-set experiment đánh giá covariance trong bối cảnh cả hai phía đều có
+đủ ảnh để ước lượng moment bậc hai.
+
+\section{Kết quả chính ở mức khái quát}
+
+Kết quả quan trọng nhất đối với triển khai là $K=3$. Tại FAR mục tiêu \farTarget, TAR tăng từ 93,63\%
+ở $K=1$ lên 97,29\% ở $K=3$. Mức giảm FRR ghép cặp là 3,69 điểm phần trăm, trong khi lợi ích từ $K=3$
+đến $K=5$ chỉ khoảng 0,11 điểm phần trăm. Nhóm variation cao hưởng lợi mạnh nhất.
+
+Ở mặt cấu trúc, sample covariance đạt AUC 98,98\% và Rank-1 73,88\% tại PCA 32 chiều, 25 ảnh mỗi tập.
+Kết quả này bền sau label shuffle và near-duplicate control. Tuy nhiên, explicit covariance modeling không
+vượt centroid trong verification. Ở set-to-set experiment, development chọn fusion weight bằng 0 ở toàn
+bộ 160 lần tối ưu. Do đó, kết luận không phải ``biến thiên vô ích'', mà là: lợi ích thực tiễn hiện tại đến
+chủ yếu từ centroid ổn định; moment bậc hai chứa tín hiệu nhưng metric thống kê chưa chuyển hóa tín hiệu
+thành utility bổ sung.
+
+\section{Cấu trúc báo cáo}
+
+Phần còn lại của báo cáo được tổ chức như sau. \Cref{chap:background} trình bày nền tảng face embedding,
+metric verification, centroid, covariance và các công trình liên quan. \Cref{chap:method} mô tả dữ liệu,
+làm sạch nhãn, split, protocol và kiểm định thống kê. \Cref{chap:results} trình bày kết quả thực nghiệm,
+negative controls và thảo luận. \Cref{chap:conclusion} tổng kết đóng góp, hạn chế và hướng phát triển.
+Phụ lục cung cấp cấu hình, bảng số liệu và hướng dẫn tái lập.
+

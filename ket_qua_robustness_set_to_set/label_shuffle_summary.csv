@@ -1,0 +1,2 @@
+pca_dimension,set_size,descriptor_method,runs,test_identities,auc_mean,auc_std,eer_mean,rank1_accuracy_mean,rank1_accuracy_std,rank5_accuracy_mean,mean_reciprocal_rank_mean
+32,25,sample_covariance,100,552,0.49896390834902915,0.012037083124440545,0.5004412760724901,0.00036231884057971015,0.0007282882719269653,0.0072282608695652195,0.010888479685135923

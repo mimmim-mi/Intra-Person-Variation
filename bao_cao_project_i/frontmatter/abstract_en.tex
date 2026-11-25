@@ -1,0 +1,37 @@
+\chapter*{ABSTRACT}
+\addcontentsline{toc}{chapter}{Abstract}
+\selectlanguage{english}
+
+Intra-personal variation refers to changes among face images of the same person caused by pose,
+expression, illumination, ageing, occlusion, image quality, and acquisition conditions. Such variation
+may move a genuine probe away from its enrolled representation and increase the false rejection rate.
+This project studies intra-personal variation in a fixed ArcFace embedding space. It evaluates the
+practical benefit of multi-image enrollment and investigates whether second-order residual structure
+contains identity-related information beyond the centroid.
+
+Starting from CASIA-WebFace identities with at least 100 images, a label-quality analysis excluded 126
+suspected noisy identities and retained 795 identities with 159,272 embeddings. Identity-disjoint
+development and test partitions contain 243 and 552 identities, respectively. The study models
+variation through centroids, residuals, cosine-score distributions, covariance, PCA whitening, and
+shrinkage estimators. Thresholds and hyperparameters are learned exclusively from development
+identities.
+
+At a target FAR of 0.1\%, increasing enrollment from one to three images raises TAR from 93.63\% to
+97.29\% and reduces FRR by 3.69 percentage points on average. The 95\% confidence interval is
+$[3.08,4.36]$ percentage points. High-variation identities obtain the largest reduction. Second-order
+analysis confirms a strong identity-correlated covariance signature: at 32 PCA dimensions and 25 images
+per set, sample covariance reaches 98.98\% AUC and 73.88\% Rank-1 retrieval. Label shuffling reduces AUC
+to 49.90\%, while near-duplicate filtering leaves the signal essentially unchanged. Nevertheless,
+personal covariance and shrinkage-based fusion do not provide a practically meaningful verification
+gain. Development selection assigns zero weight to covariance in every set-to-set fusion fit.
+
+The findings show that intra-personal variation can be statistically modeled and that multi-image
+enrollment is beneficial. Under the evaluated conditions, however, the benefit is explained mainly by
+a more stable centroid rather than by explicit covariance modeling. A three-image centroid is therefore
+recommended as the practical enrollment configuration.
+
+\noindent\textbf{Keywords:} face verification, intra-personal variation, ArcFace, multi-image enrollment,
+centroid, covariance, shrinkage.
+
+\selectlanguage{vietnamese}
+

@@ -1,0 +1,257 @@
+\chapter{CƠ SỞ LÝ THUYẾT VÀ NGHIÊN CỨU LIÊN QUAN}
+\label{chap:background}
+
+\section{Từ ảnh khuôn mặt đến biểu diễn vector}
+
+Các phương pháp nhận dạng khuôn mặt cổ điển thường xây dựng một không gian con tuyến tính từ cường độ
+pixel, tiêu biểu là Eigenfaces \cite{turk1991eigenfaces}. Hướng tiếp cận này đặt nền móng cho ý tưởng biểu
+diễn khuôn mặt bằng vector có chiều thấp hơn ảnh gốc, nhưng nhạy với căn chỉnh, ánh sáng và biến thiên phi
+tuyến. Sự phát triển của DCNN chuyển trọng tâm từ thiết kế đặc trưng thủ công sang học biểu diễn trực tiếp
+từ dữ liệu. DeepFace cho thấy căn chỉnh 3D và mạng sâu có thể thu hẹp đáng kể khoảng cách giữa máy và con
+người trong face verification \cite{taigman2014deepface}. FaceNet sau đó tối ưu trực tiếp embedding bằng
+triplet loss để khoảng cách trong không gian đặc trưng phản ánh độ tương đồng khuôn mặt
+\cite{schroff2015facenet}.
+
+Trong một hệ thống embedding, ảnh đã căn chỉnh $I$ được ánh xạ bởi mạng $f_\theta$ thành vector:
+\begin{equation}
+  z=f_\theta(I)\in\R^d.
+\end{equation}
+Vector thường được chuẩn hóa L2:
+\begin{equation}
+  x=\frac{z}{\lVert z\rVert_2},\qquad \lVert x\rVert_2=1.
+  \label{eq:l2norm}
+\end{equation}
+Sau chuẩn hóa, $x$ nằm trên hypersphere đơn vị và tích vô hướng bằng cosine similarity. Việc chuẩn hóa
+giúp tách thông tin góc khỏi độ lớn vector và làm score dễ so sánh giữa các ảnh.
+
+\section{ArcFace và hình học góc}
+
+Các loss dựa trên margin được phát triển để tăng độ compact nội lớp và separation liên lớp. Center loss
+thêm một thành phần kéo embedding về tâm lớp \cite{wen2016centerloss}. SphereFace dùng angular margin
+nhân \cite{liu2017sphereface}, còn CosFace dùng cosine margin cộng \cite{wang2018cosface}. ArcFace đưa
+một margin cộng trực tiếp vào góc giữa embedding và class weight, có diễn giải hình học rõ trên hypersphere
+\cite{deng2019arcface}.
+
+Với $W_j$ và $x_i$ đã chuẩn hóa, logit lớp đúng có dạng:
+\begin{equation}
+  s\cos(\theta_{y_i}+m),
+\end{equation}
+trong đó $s$ là scale, $m$ là angular margin và $\theta_{y_i}$ là góc giữa embedding $x_i$ với class
+weight tương ứng. Các lớp sai giữ logit $s\cos\theta_j$. Margin buộc mẫu đúng phải nằm gần hướng lớp hơn
+để được phân loại đúng, nhờ đó tăng tính phân biệt của embedding.
+
+Trong đề tài này, ArcFace được dùng như feature extractor cố định. Nghiên cứu không khẳng định mọi thay
+đổi trong embedding đều là trạng thái khuôn mặt thuần túy. Embedding có thể còn phản ánh nền ảnh, nguồn
+dữ liệu, chất lượng crop và các bias của backbone. Vì vậy, thuật ngữ được dùng thận trọng là
+\emph{identity-correlated variation structure} khi mô tả tín hiệu covariance.
+
+\section{Face verification và các loại score}
+
+\subsection{Genuine và impostor comparison}
+
+Một comparison là genuine nếu enrollment và probe thuộc cùng identity; ngược lại là impostor. Với hai
+vector L2-normalized $x$ và $y$, cosine similarity là:
+\begin{equation}
+  s_{\cos}(x,y)=x^\top y\in[-1,1].
+  \label{eq:cosine}
+\end{equation}
+Hệ thống chấp nhận nếu $s_{\cos}\geq\tau$. Khi thay đổi $\tau$, FAR và TAR thay đổi theo hai hướng ngược
+nhau. Threshold thấp tăng TAR nhưng cũng tăng FAR; threshold cao giảm FAR nhưng làm tăng FRR.
+
+\subsection{FAR, FRR và TAR}
+
+Với tập impostor scores $\mathcal{S}_I$ và genuine scores $\mathcal{S}_G$:
+\begin{align}
+  \mathrm{FAR}(\tau)&=\frac{1}{|\mathcal{S}_I|}\sum_{s\in\mathcal{S}_I}\mathbb{1}[s\geq\tau],\\
+  \mathrm{FRR}(\tau)&=\frac{1}{|\mathcal{S}_G|}\sum_{s\in\mathcal{S}_G}\mathbb{1}[s<\tau],\\
+  \mathrm{TAR}(\tau)&=1-\mathrm{FRR}(\tau).
+  \label{eq:rates}
+\end{align}
+ROC biểu diễn TAR theo FAR khi quét threshold. AUC tóm tắt khả năng xếp genuine score cao hơn impostor
+score trên toàn miền threshold \cite{fawcett2006roc}. EER là điểm FAR xấp xỉ FRR, hữu ích như chỉ số tổng
+quát nhưng không thay thế operating point ở FAR mục tiêu. Trong ứng dụng bảo mật, FAR thấp thường quan
+trọng hơn EER.
+
+\subsection{Ngưỡng development và matched-FAR diagnostic}
+
+Đề tài báo cáo hai kiểu threshold. \method{development\_threshold} lấy quantile impostor trên development
+và áp dụng nguyên trạng cho test; đây là chế độ gần với triển khai. FAR thực tế trên test có thể lệch do
+distribution shift. \method{test\_far\_matched\_diagnostic} chọn threshold riêng trên test để mọi phương
+pháp có cùng FAR hậu kiểm. Chế độ sau chỉ dùng so sánh discrimination, không được dùng để tuyên bố hiệu
+năng vận hành.
+
+Nếu một fusion method có TAR cao hơn nhưng FAR test cũng cao hơn, mức tăng có thể chỉ là đánh đổi threshold.
+Chỉ so sánh tại cùng FAR mới tách được phần gain do ranking score khỏi phần gain do chấp nhận rộng hơn.
+
+\section{Mô hình centroid cho multi-image enrollment}
+
+Giả sử identity $i$ có $K$ embedding enrollment $x_{i1},\ldots,x_{iK}$. Mean chưa chuẩn hóa là:
+\begin{equation}
+  \bar{x}_i=\frac{1}{K}\sum_{j=1}^{K}x_{ij}.
+\end{equation}
+Template centroid được chuẩn hóa lại:
+\begin{equation}
+  \mu_i=\frac{\bar{x}_i}{\lVert\bar{x}_i\rVert_2}.
+  \label{eq:centroid}
+\end{equation}
+Score của probe $p$ là $p^\top\mu_i$. Khi sai lệch ảnh quanh một hướng trung tâm có mean gần 0, phép lấy
+trung bình giảm variance của ước lượng mean. Tuy nhiên, các ảnh không độc lập hoàn toàn và không có cùng
+chất lượng, nên lợi ích không nhất thiết tỷ lệ $1/K$. Thực nghiệm cần xác định điểm bão hòa.
+
+Centroid có ba ưu điểm. Thứ nhất, chi phí lưu trữ vẫn là một vector trên identity. Thứ hai, matching giữ
+độ phức tạp như single-image template. Thứ ba, phép trung bình dễ giải thích và không cần training. Hạn
+chế là mọi ảnh có trọng số bằng nhau; một outlier có thể kéo template khỏi vùng đại diện.
+
+Các công trình set aggregation như Quality Aware Network và Neural Aggregation Network học trọng số cho
+từng ảnh hoặc frame \cite{liu2017qan,yang2017nan}. Tuy nhiên, đề tài hiện tại cố ý dừng ở thống kê không
+học để thiết lập baseline đáng tin cậy. Deep Sets và Set Transformer được xem là hướng phát triển, không
+phải thành phần của Project I \cite{zaheer2017deepsets,lee2019settransformer}.
+
+\section{Định lượng biến thiên nội cá nhân}
+
+\subsection{Residual quanh mean identity}
+
+Với toàn bộ $n_i$ ảnh của identity $i$, mean embedding thô là:
+\begin{equation}
+  m_i=\frac{1}{n_i}\sum_{j=1}^{n_i}x_{ij}.
+\end{equation}
+Residual của ảnh $j$:
+\begin{equation}
+  r_{ij}=x_{ij}-m_i.
+  \label{eq:residual}
+\end{equation}
+Residual tách phần sai lệch quanh mean khỏi vị trí tuyệt đối của identity trong không gian embedding.
+Phân tích covariance trên $r_{ij}$ vì vậy hỏi ``identity biến đổi theo hình dạng nào'', thay vì hỏi
+``identity nằm ở đâu''.
+
+\subsection{Variation score}
+
+Do embedding đã chuẩn hóa, chuẩn của mean thô $\lVert m_i\rVert$ phản ánh mức đồng thuận hướng giữa các
+ảnh. Nếu mọi embedding gần nhau, mean có norm gần 1. Nếu chúng phân tán, các thành phần triệt tiêu nhau và
+norm giảm. Đề tài định nghĩa:
+\begin{equation}
+  v_i=1-\lVert m_i\rVert_2.
+  \label{eq:variation-score}
+\end{equation}
+Đây là một scalar summary đơn giản, không mô tả mọi chiều của phân bố nhưng dễ tính và dễ kết nối với FRR.
+Ngoài $v_i$, đề tài lưu mean, standard deviation, quantile và tail fraction của cosine similarity đến
+centroid; đồng thời phân tích genuine-pair similarity trong từng identity.
+
+\subsection{Giới hạn của scalar variation}
+
+Hai identity có cùng variation score có thể có cấu trúc khác nhau. Một identity có thể trải dài chủ yếu
+theo hướng pose; identity khác có thể gồm một cluster chính và một số outlier. Scalar score chỉ phản ánh
+mức phân tán tổng thể. Đây là động lực để khảo sát covariance và descriptor off-diagonal.
+
+\section{PCA whitening trên residual}
+
+Embedding gốc có 512 chiều, trong khi số ảnh enrollment có thể nhỏ hơn nhiều. Ước lượng full covariance
+trực tiếp trong không gian gốc vừa tốn chi phí vừa suy biến. PCA trên pooled development residual tìm các
+hướng có variance nội cá nhân lớn nhất \cite{jolliffe2002pca}. Gọi covariance pooled là $C$ với phân rã:
+\begin{equation}
+  C=U\Lambda U^\top.
+\end{equation}
+Chọn $d$ eigenvector đầu, whitening transform là:
+\begin{equation}
+  W=U_d\Lambda_d^{-1/2}.
+  \label{eq:whitening}
+\end{equation}
+Projected residual $y=rW$ có population covariance gần identity matrix trên development. Khi đó descriptor
+của identity có thể được biểu diễn như độ lệch khỏi $I_d$, giúp các chiều có scale cân bằng hơn.
+
+PCA transform chỉ được fit trên development identities. Việc dùng test residual để fit PCA sẽ làm rò rỉ
+thông tin population structure và có thể tăng giả tạo retrieval performance.
+
+\section{Covariance và shrinkage}
+
+\subsection{Sample covariance}
+
+Với projected vectors $y_1,\ldots,y_K\in\R^d$, sample covariance là:
+\begin{equation}
+  S=\frac{1}{K-1}\sum_{j=1}^{K}(y_j-\bar{y})(y_j-\bar{y})^\top.
+  \label{eq:sample-cov}
+\end{equation}
+Nếu $K\leq d$, $S$ có hạng tối đa $K-1$ và không khả nghịch. Điều này đặc biệt nghiêm trọng với
+$K\in\{3,5,10\}$ và $d=32$. Dù vậy, các cấu trúc low-rank có thể hữu ích như descriptor retrieval khi
+so bằng cosine trên vector hóa upper triangle.
+
+\subsection{Diagonal variance và off-diagonal relation}
+
+Diagonal variance chỉ giữ $d$ phần tử $S_{kk}$, mô tả mức dao động trên từng PCA direction nhưng bỏ quan
+hệ đồng biến giữa các chiều. Full covariance descriptor dùng $d(d+1)/2$ phần tử upper triangle. Khoảng
+cách giữa hiệu năng full và diagonal cho biết off-diagonal relationships có vai trò hay không.
+
+\subsection{Ledoit--Wolf shrinkage}
+
+Shrinkage kết hợp sample covariance với một target ổn định:
+\begin{equation}
+  \widehat{\Sigma}_{\alpha}=(1-\alpha)S+\alpha T,
+  \qquad \alpha\in[0,1].
+  \label{eq:shrinkage}
+\end{equation}
+Trong không gian whitened, target tự nhiên là $T=I$. Ledoit--Wolf cung cấp cách ước lượng shrinkage
+intensity để cải thiện điều kiện của covariance trong chế độ chiều lớn, mẫu ít
+\cite{ledoit2004covariance}. Khi $\alpha$ gần 1, estimator chủ yếu dựa vào population target; khi gần 0,
+nó giữ nhiều cấu trúc cá nhân hơn nhưng variance ước lượng cao.
+
+\section{Mô hình Gaussian và personal covariance score}
+
+Một cách sử dụng covariance cho verification là giả sử projected probe quanh projected enrollment mean
+tuân theo Gaussian. Bỏ hằng số chung, log-likelihood score có dạng:
+\begin{equation}
+  \ell(p,i)=-\frac{1}{2}\left[(p-\mu_i)^\top\Sigma_i^{-1}(p-\mu_i)
+  +\log|\Sigma_i|\right].
+  \label{eq:gaussian-score}
+\end{equation}
+Global model dùng $\Sigma_i=I$ sau whitening. Personal model dùng shrinkage covariance của identity. Do
+$K$ nhỏ, phép tính được triển khai qua các eigen-direction low-rank thay vì nghịch đảo ma trận đầy đủ.
+
+Cosine score và log-likelihood có scale khác nhau. Trước fusion, mỗi component được standardize bằng mean
+và standard deviation của development impostor scores. Fusion tuyến tính:
+\begin{equation}
+  s_{\mathrm{fusion}}=\widetilde{s}_{\cos}+\lambda\widetilde{\ell},
+  \label{eq:fusion}
+\end{equation}
+trong đó $\lambda$ được chọn trên development để tối đa TAR tại FAR mục tiêu. Nếu $\lambda=0$, development
+không tìm thấy utility bổ sung từ covariance ở operating point đó.
+
+\section{Probabilistic và quality-aware face representation}
+
+Probabilistic Face Embeddings biểu diễn mỗi ảnh bằng mean và uncertainty thay vì một điểm xác định
+\cite{shi2019pfe}. Ý tưởng này liên quan đến đề tài ở chỗ variance có thể phản ánh độ tin cậy. Tuy nhiên,
+PFE học uncertainty từ dữ liệu bằng một network, còn Project I ước lượng covariance từ nhiều embedding
+của cùng identity. Hai cách tiếp cận trả lời câu hỏi khác nhau: uncertainty của một quan sát so với cấu
+trúc phân bố của nhiều quan sát.
+
+Quality-aware aggregation học trọng số để ưu tiên ảnh tốt \cite{liu2017qan,yang2017nan}. Nếu Project II
+được thực hiện, đây là baseline hợp lý. Project I trước hết kiểm tra liệu statistical covariance có đủ để
+vượt centroid không. Kết quả âm của utility experiment giúp tránh xây kiến trúc phức tạp khi baseline đơn
+giản đã gần bão hòa.
+
+\section{Kiểm định ghép cặp và kiểm soát nhiều phép thử}
+
+Khi hai phương pháp được đánh giá trên cùng identity và cùng probe, so sánh ghép cặp có variance thấp hơn
+so sánh hai trung bình độc lập. Với mỗi identity, đề tài tính chênh lệch FRR rồi bootstrap theo identity để
+lấy khoảng tin cậy \cite{efron1993bootstrap}. Wilcoxon signed-rank một phía kiểm tra gain dương mà không
+giả định phân phối chuẩn \cite{wilcoxon1945}. Vì nhiều nhóm, $K$, FAR và comparison được kiểm tra, p-value
+được điều chỉnh bằng Benjamini--Hochberg để kiểm soát false discovery rate \cite{benjamini1995}.
+
+Statistical significance không đồng nghĩa practical significance. Một gain 0,02 điểm phần trăm có thể có
+p-value rất nhỏ khi số probe lớn nhưng chưa đủ bù chi phí mô hình. Báo cáo vì vậy luôn trình bày effect
+size, confidence interval, fraction improved và FAR drift cùng p-value.
+
+\section{Khoảng trống nghiên cứu của Project I}
+
+Các công trình embedding tập trung tối ưu separation giữa identity, còn aggregation studies thường học
+trọng số hoặc attention end-to-end. Khoảng trống mà Project I xử lý là đánh giá có kiểm soát, trên một
+backbone cố định, ba lớp câu hỏi liên tiếp:
+\begin{enumerate}[label=(\roman*)]
+  \item mức biến thiên có liên hệ với lỗi xác thực không;
+  \item nhiều ảnh enrollment giúp bao nhiêu và bão hòa ở đâu;
+  \item covariance residual có identity signal và verification utility không.
+\end{enumerate}
+
+Việc trả lời đồng thời ba câu hỏi giúp tránh hai cực đoan: xem mọi biến thiên là nhiễu cần triệt tiêu, hoặc
+xem mọi identity signal trong covariance là bằng chứng rằng covariance chắc chắn cải thiện verification.
+Thiết kế thực nghiệm ở \Cref{chap:method} được xây dựng để phân biệt các khả năng này.
+

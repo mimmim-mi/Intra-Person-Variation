@@ -1,0 +1,87 @@
+\chapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+\label{chap:conclusion}
+
+\section{Kết luận}
+
+Đề tài nghiên cứu biến thiên nội cá nhân trong xác thực khuôn mặt trên embedding ArcFace của CASIA-WebFace.
+Thay vì chỉ báo cáo một accuracy tổng thể, nghiên cứu xây dựng pipeline từ kiểm tra chất lượng nhãn, chia
+identity development/test, định lượng biến thiên, đánh giá enrollment nhiều ảnh, đến mô hình hóa covariance
+và thực hiện các negative controls.
+
+Sau khi loại 126 identity nghi nhiễu nhãn, cohort chính còn 795 identity. Phân tích cho thấy biến thiên nội cá
+nhân có quan hệ rõ với false rejection: tại enrollment một ảnh, Spearman correlation giữa variation score và
+FRR là 0,574. Khi tăng số ảnh enrollment, tương quan giảm nhưng vẫn dương, nghĩa là centroid làm giảm ảnh hưởng
+của trạng thái ngẫu nhiên nhưng không xóa hết khác biệt độ khó giữa người dùng.
+
+Kết quả paired nested protocol xác nhận lợi ích vận hành của multi-image enrollment. Tại FAR 0,1\%, TAR tăng
+từ 93,63\% ở $K=1$ lên 97,29\% ở $K=3$; EER giảm từ 4,71\% xuống 2,32\%. FRR giảm trung bình 3,69 điểm phần
+trăm với bootstrap 95\% CI $[3,08;4,36]$. Trong các probe bị từ chối sai ở $K=1$, 57,60\% được cứu ở $K=3$.
+Nhóm biến thiên cao hưởng lợi lớn nhất, giảm 5,53 điểm phần trăm FRR và 95,88\% identity được cải thiện.
+
+Lợi ích sau ba ảnh rất nhỏ: $K=3\rightarrow5$ chỉ giảm thêm khoảng 0,11 điểm phần trăm FRR, còn
+$K=5\rightarrow10$ giảm khoảng 0,03 điểm phần trăm. Do đó, đề tài đề xuất centroid của ba ảnh đa dạng làm cấu
+hình enrollment mặc định. Khuyến nghị này vừa dựa trên hiệu năng, vừa xét chi phí thu nhận và trải nghiệm người dùng.
+
+Ở moment bậc hai, hai covariance ước lượng từ các tập ảnh rời nhau của cùng identity có thể được ghép với
+ROC-AUC 0,9898 tại PCA 32 và set size 25. Label-shuffle đưa AUC về 0,4990, còn near-duplicate filtering gần như
+không thay đổi kết quả. Như vậy, covariance có chứa cấu trúc lặp lại theo identity. Tuy nhiên, covariance-only
+không cạnh tranh được với centroid và development split chọn trọng số covariance bằng 0 trong mọi lần fusion.
+Đề tài vì thế không tuyên bố covariance đã cải thiện xác thực.
+
+Tóm lại, Project I đã đạt ba mức đóng góp: (1) định lượng biến thiên và liên hệ của nó với lỗi; (2) khai thác
+hiệu quả biến thiên bằng centroid nhiều ảnh; (3) xác lập rằng moment bậc hai có identity signal nhưng scoring
+thống kê hiện tại chưa chuyển hóa signal đó thành verification gain. Kết quả thứ ba không phải thất bại, mà là
+một ranh giới thực nghiệm có kiểm soát cho nghiên cứu tiếp theo.
+
+\section{Các hạn chế}
+
+Nghiên cứu còn một số hạn chế. Thứ nhất, chỉ một backbone pretrained và một nguồn dữ liệu được sử dụng, nên
+chưa đánh giá độ ổn định xuyên model và xuyên domain. Thứ hai, cohort yêu cầu ít nhất 100 ảnh mỗi identity,
+khác với điều kiện enrollment ít dữ liệu trong sản phẩm thực tế. Thứ ba, các yếu tố trạng thái chưa có nhãn
+riêng; covariance có thể trộn pose, tuổi, ánh sáng, chất lượng và bias thu thập. Thứ tư, cleaning loại trọn
+identity giúp thận trọng nhưng cũng có thể làm cohort dễ hơn. Cuối cùng, protocol set-to-set gần bão hòa, khiến
+headroom cho mô hình mới rất nhỏ.
+
+Các hạn chế trên không làm mất hiệu lực của paired comparison trong cohort, nhưng giới hạn phạm vi diễn giải.
+Mọi con số nên được hiểu là bằng chứng trên protocol nội bộ đã mô tả, không phải performance claim tổng quát
+cho hệ thống xác thực khuôn mặt ngoài thực tế.
+
+\section{Hướng phát triển cho Project II}
+
+Project II có thể chuyển từ mô hình thống kê cố định sang \emph{learnable relational variation}. Mục tiêu không
+chỉ là nâng một con số TAR đã cao, mà kiểm tra liệu mô hình học được quan hệ giữa các trạng thái có tổng quát
+tốt hơn centroid khi dữ liệu khó, ít ảnh hoặc lệch domain.
+
+Một lộ trình phù hợp gồm:
+\begin{enumerate}[label=\arabic*)]
+  \item xây dựng relation encoder nhận cặp residual hoặc cặp embedding, sau đó học representation ở cấp tập;
+  \item so sánh Deep Sets \cite{zaheer2017deepsets}, Set Transformer \cite{lee2019settransformer} và subspace
+        representation dưới cùng split/protocol;
+  \item dùng episodic training: mỗi episode tạo enrollment set, genuine probe set và impostor identities;
+  \item tối ưu loss phù hợp xác thực ở low FAR, đồng thời giữ centroid baseline và calibration tách biệt;
+  \item đánh giá trên protocol khó hơn như cross-age, cross-pose, low-quality và cross-domain, hoặc benchmark
+        public có template nhiều ảnh/video;
+  \item thực hiện ablation theo set size, backbone, state diversity và quality để xác định nguồn gain.
+\end{enumerate}
+
+Dataset mới không nên được chọn chỉ vì baseline thấp. Một baseline thấp do nhãn bẩn hoặc ảnh lỗi không tạo ra
+đóng góp khoa học tốt. Dataset/protocol nên khó vì có domain shift hoặc state variation có ý nghĩa, có split
+chuẩn và đủ metadata để giải thích gain. CASIA-WebFace hiện tại vẫn hữu ích cho training và ablation, còn đánh
+giá cuối nên bổ sung benchmark ngoài miền khi có điều kiện.
+
+Tiêu chí thành công của Project II cần nghiêm hơn ``accuracy tăng''. Mô hình mới chỉ thuyết phục nếu: cải thiện
+ổn định ở nhiều seed; gain có confidence interval; vượt centroid với số ảnh và compute tương đương; không dùng
+test để chọn siêu tham số; và đặc biệt cải thiện ở nhóm high-variation hoặc domain khó. Nếu không đạt các tiêu
+chí này, centroid $K=3$ vẫn là giải pháp được ưu tiên vì đơn giản và dễ triển khai.
+
+\section{Hướng dài hạn}
+
+Sau khi relation model được kiểm chứng, hướng dài hạn có thể phát triển thành hệ thống biểu diễn trạng thái cá
+nhân: state encoder trích trạng thái, population dictionary mô tả biến thiên chung, personal memory lưu cấu
+trúc riêng và set operator tổng hợp bằng cơ chế permutation-invariant. Tuy nhiên, kiến trúc phức tạp chỉ nên
+được xây dựng khi Project II chứng minh rằng quan hệ học được mang thông tin bổ sung ổn định ngoài centroid.
+
+Kết thúc Project I, kết luận thực dụng nhất là rõ ràng: chưa cần huấn luyện lại backbone từ đầu; cần thu thập
+ba ảnh enrollment đủ đa dạng, giữ quy trình làm sạch và đánh giá ghép cặp, đồng thời dùng covariance result
+như giả thuyết đã được kiểm chứng một nửa cho nghiên cứu relational modeling tiếp theo.
+

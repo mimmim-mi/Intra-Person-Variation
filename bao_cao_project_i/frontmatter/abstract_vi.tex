@@ -1,0 +1,36 @@
+\chapter*{TÓM TẮT}
+\addcontentsline{toc}{chapter}{Tóm tắt}
+
+Biến thiên nội cá nhân là sự thay đổi giữa các ảnh của cùng một người do góc nhìn, biểu cảm, ánh sáng,
+tuổi, che khuất, chất lượng ảnh và điều kiện thu nhận. Trong hệ thống xác thực khuôn mặt, biến thiên này
+có thể khiến một ảnh truy vấn hợp lệ nằm xa ảnh đăng ký và làm tăng tỷ lệ từ chối sai. Đề tài nghiên cứu
+biến thiên nội cá nhân trong không gian embedding ArcFace và đánh giá hai câu hỏi: việc sử dụng nhiều ảnh
+đăng ký giúp xác thực đến mức nào; và cấu trúc moment bậc hai quanh centroid có chứa thông tin danh tính
+bổ sung hay không.
+
+Từ dữ liệu CASIA-WebFace, đề tài xây dựng một cohort gồm 921 identity có ít nhất 100 ảnh. Sau bước phân
+tích chất lượng nhãn và kiểm tra trực tiếp, 126 identity nghi nhiễu được loại, còn lại 795 identity với
+159.272 embedding. Các identity được tách độc lập thành 243 identity development và 552 identity test.
+Biến thiên được mô tả bằng centroid, residual, phân bố cosine similarity và \variationScore. Hiệu năng
+xác thực được đo bằng TAR, FRR, FAR, EER và AUC; threshold và siêu tham số chỉ được học trên development.
+
+Tại FAR mục tiêu \farTarget, tăng số ảnh enrollment từ $K=1$ lên $K=3$ làm TAR tăng từ 93,63\% lên
+97,29\%, tương ứng giảm FRR trung bình 3,69 điểm phần trăm với khoảng tin cậy 95\% là
+$[3,08;4,36]$ điểm phần trăm. Khoảng 57,6\% probe bị từ chối ở $K=1$ được cứu ở $K=3$. Nhóm biến thiên
+cao hưởng lợi lớn nhất, với mức giảm FRR 5,53 điểm phần trăm. Lợi ích sau $K=3$ bão hòa nhanh.
+
+Phân tích covariance cho thấy residual quanh centroid không hoàn toàn là nhiễu. Với PCA whitening 32
+chiều và hai tập độc lập gồm 25 ảnh, sample covariance đạt AUC 98,98\% và Rank-1 73,88\% trong bài toán
+truy hồi identity. Label shuffle đưa AUC về 49,90\%; sau khi loại 884 ảnh gần trùng, AUC vẫn đạt 98,90\%.
+Tuy nhiên, personal covariance, Ledoit--Wolf shrinkage và score fusion không tạo ra cải thiện xác thực có
+ý nghĩa thực tiễn. Trong set-to-set experiment, development chọn trọng số covariance bằng 0 ở toàn bộ
+160 lần tối ưu fusion.
+
+Kết quả cho phép kết luận rằng Project I đã mô hình hóa được biến thiên nội cá nhân ở mức thống kê bậc
+một và bậc hai. Lợi ích thực tiễn của nhiều ảnh chủ yếu đến từ việc ước lượng centroid ổn định hơn, trong
+khi phần cấu trúc quan hệ của biến thiên chưa được các metric thống kê hiện tại chuyển hóa thành lợi ích
+xác thực bổ sung. Cấu hình được khuyến nghị là ArcFace kết hợp centroid của ba ảnh enrollment.
+
+\noindent\textbf{Từ khóa:} xác thực khuôn mặt, biến thiên nội cá nhân, ArcFace, multi-image enrollment,
+centroid, covariance, shrinkage.
+

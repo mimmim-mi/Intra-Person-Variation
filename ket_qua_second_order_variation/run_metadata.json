@@ -1,0 +1,86 @@
+{
+  "created_utc": "2026-11-24T17:07:07.271396+00:00",
+  "cohort": "cleaned_795",
+  "analysis": "development-only second-order variation modeling",
+  "config": {
+    "embeddings": "casia_webface_arcface_embeddings.pkl",
+    "cleaned_results": "ket_qua_cleaned_795",
+    "output": "ket_qua_second_order_variation",
+    "seed": 42,
+    "repeats": 5,
+    "pca_dimension": 32,
+    "signature_set_size": 25,
+    "enrollment_sizes": [
+      3,
+      5,
+      10
+    ],
+    "target_fars": [
+      0.01,
+      0.001
+    ],
+    "dev_impostor_pairs": 100000,
+    "test_impostor_pairs": 250000,
+    "pair_chunk_size": 25000,
+    "bootstrap_repeats": 2000,
+    "shrinkage_grid": [
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9,
+      0.97,
+      1.0
+    ],
+    "fusion_grid": [
+      0.0,
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      1.0,
+      2.0
+    ]
+  },
+  "transform": {
+    "residual_samples": 49113,
+    "source_identities": 243,
+    "dimension": 32,
+    "explained_within_variation_ratio": 0.18561409695406345,
+    "largest_eigenvalue": 0.00324832248972476,
+    "smallest_selected_eigenvalue": 0.00249863356314271,
+    "eigenvalue_floor": 3.2483224897247597e-09
+  },
+  "source_validation": {
+    "identities": 921,
+    "embeddings": 180600,
+    "embedding_dimension": 512,
+    "source_dtypes": [
+      "float32"
+    ],
+    "images_per_identity_min": 100,
+    "images_per_identity_median": 157.0,
+    "images_per_identity_mean": 196.0912052117264,
+    "images_per_identity_max": 802,
+    "embedding_norm_min": 0.9999998211860657,
+    "embedding_norm_mean": 0.9999999825829683,
+    "embedding_norm_max": 1.0000001192092896,
+    "nonfinite_values": 0,
+    "duplicate_name_identities": []
+  },
+  "inputs": {
+    "embeddings": "D:\\Project I\\casia_webface_arcface_embeddings.pkl",
+    "embeddings_sha256": "ED7E075F0E584B75D8D72FF5036ACB4FF39D1AFF48C0EA640D82FDF53EF570B1",
+    "cleaned_results": "D:\\Project I\\ket_qua_cleaned_795"
+  },
+  "software": {
+    "python": "3.13.12 | packaged by Anaconda, Inc. | (main, Feb 24 2026, 16:05:56) [MSC v.1942 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "elapsed_seconds": 75.24804615974426
+}

@@ -1,0 +1,113 @@
+\chapter{BẢNG VÀ HÌNH KẾT QUẢ BỔ SUNG}
+\label{app:extended-results}
+
+\section{Tóm tắt kết quả enrollment}
+
+\begin{table}[H]
+\centering
+\caption{Các đại lượng chính của phân tích paired enrollment.}
+\begin{tabularx}{\textwidth}{Y r}
+\toprule
+\textbf{Đại lượng} & \textbf{Giá trị} \\
+\midrule
+Số test identity & 552 \\
+Số common probe & 104.639 \\
+TAR $K=1$ tại FAR 0,1\% & 93,6297\% \\
+TAR $K=3$ tại FAR 0,1\% & 97,2897\% \\
+TAR $K=5$ tại FAR 0,1\% & 97,3822\% \\
+TAR $K=10$ tại FAR 0,1\% & 97,4193\% \\
+EER $K=1$ & 4,7083\% \\
+EER $K=3$ & 2,3193\% \\
+Mean FRR reduction $K=1\rightarrow3$ & 3,6851 điểm \% \\
+95\% CI của FRR reduction & $[3,0831;4,3550]$ điểm \% \\
+Identity được cải thiện $K=1\rightarrow3$ & 74,6377\% \\
+Rescue rate $K=1\rightarrow3$ & 57,6012\% \\
+High-variation FRR reduction & 5,5304 điểm \% \\
+High-variation identity được cải thiện & 95,8824\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Tương quan variation--FRR}
+
+\begin{table}[H]
+\centering
+\caption{Spearman correlation giữa variation score và FRR tại FAR 0,1\%.}
+\begin{tabular}{rr}
+\toprule
+$K$ & Spearman $\rho$ \\
+\midrule
+1 & 0,5736 \\
+3 & 0,4998 \\
+5 & 0,4673 \\
+10 & 0,4420 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{False-rejection examples}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{false_rejection_examples.png}
+  \caption{Các ví dụ false rejection được lựa chọn để kiểm tra định tính.}
+  \label{fig:false-rejection-examples-app}
+\end{figure}
+
+Những ví dụ trên cho thấy lỗi có thể đi kèm thay đổi pose, biểu cảm, tuổi, chất lượng, crop hoặc che khuất. Đây
+là quan sát định tính; vì dataset không có annotation trạng thái đầy đủ, báo cáo không gán quan hệ nhân quả cho
+từng yếu tố.
+
+\section{Baseline enrollment effect}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\textwidth]{overall_enrollment_effect.png}
+  \caption{Hiệu ứng enrollment nhiều ảnh trong phân tích baseline ban đầu.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{paired_group_frr.png}
+  \caption{Kết quả nhóm trên paired protocol, đưa lại để tiện đối chiếu.}
+\end{figure}
+
+\section{Tóm tắt second-order experiments}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả chính của moment bậc hai và controls.}
+\begin{tabularx}{\textwidth}{Y r}
+\toprule
+\textbf{Đại lượng} & \textbf{Giá trị} \\
+\midrule
+Signature AUC, sample covariance, PCA32/set25 & 0,9898 \\
+Signature rank-1 & 0,7388 \\
+Signature rank-5 & 0,8801 \\
+Signature AUC, Ledoit--Wolf & 0,9329 \\
+Label-shuffle AUC, 100 runs & 0,4990 \\
+Label-shuffle rank-1 & 0,00036 \\
+Near-duplicate filtered AUC & 0,9890 \\
+Near-duplicate unfiltered AUC & 0,9889 \\
+Số ảnh near-duplicate bị loại & 884/159.272 \\
+Số identity vẫn còn ít nhất 50 ảnh & 795/795 \\
+Covariance-only TAR, $K=25,L=25$ & 49,03\% \\
+Covariance-only EER & 4,61\% \\
+Số lần development chọn fusion weight bằng 0 & 160/160 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Diễn giải đúng mức}
+
+Ba mức kết luận cần được giữ tách biệt:
+\begin{enumerate}[label=\arabic*)]
+  \item \textbf{Biến thiên tồn tại và liên hệ với lỗi:} đã được hỗ trợ bởi dispersion và FRR analysis.
+  \item \textbf{Biến thiên có cấu trúc theo identity:} đã được hỗ trợ bởi signature matching và controls.
+  \item \textbf{Covariance cải thiện xác thực:} chưa được hỗ trợ; fusion selection không chọn covariance.
+\end{enumerate}
+
+Do đó, báo cáo tránh hai cực đoan: không nói Project I ``chưa khai thác biến thiên'', vì centroid $K=3$ đã
+khai thác rất hiệu quả; đồng thời không nói moment bậc hai đã cải thiện hệ thống, vì dữ liệu thực nghiệm không
+ủng hộ mệnh đề đó.
+

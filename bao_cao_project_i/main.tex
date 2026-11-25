@@ -1,0 +1,141 @@
+% !TeX program = xelatex
+\documentclass[12pt,a4paper,oneside,openany]{report}
+
+\input{metadata}
+
+\usepackage[a4paper,left=3.5cm,right=2.0cm,top=2.5cm,bottom=2.5cm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}
+\usepackage[vietnamese,english]{babel}
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.28}
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0.15em}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs,longtable,tabularx,array,multirow,threeparttable}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,},group-separator={.},group-minimum-digits=4}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.8em}
+\usepackage{xcolor}
+\definecolor{reportblue}{HTML}{17365D}
+\definecolor{reportteal}{HTML}{0F766E}
+\definecolor{reportgray}{HTML}{64748B}
+\usepackage{caption}
+\usepackage{subcaption}
+\captionsetup{font=small,labelfont=bf,labelsep=period,justification=centering}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{pdfpages}
+\usepackage{csquotes}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=reportblue,
+  citecolor=reportteal,
+  urlcolor=reportteal,
+  pdftitle={\ReportTitle},
+  pdfauthor={\StudentName},
+  pdfsubject={Project I report on intra-personal variation in face verification}
+}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\crefname{figure}{Hình}{Hình}
+\crefname{table}{Bảng}{Bảng}
+\crefname{chapter}{Chương}{Chương}
+\crefname{section}{Mục}{Mục}
+\crefname{equation}{Công thức}{Công thức}
+
+\usepackage[backend=biber,style=ieee,sorting=none,maxbibnames=8]{biblatex}
+\addbibresource{references.bib}
+
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\centering\color{reportblue}}
+  {\MakeUppercase{\chaptername}\ \thechapter}{0.4em}{\Large\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-20pt}{24pt}
+\titleformat{\section}{\normalfont\large\bfseries\color{reportblue}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\itshape}{\thesubsubsection}{0.7em}{}
+
+\renewcommand{\cftchapfont}{\bfseries}
+\renewcommand{\cftchappagefont}{\bfseries}
+\setlength{\cftbeforechapskip}{0.35em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small Project I}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\newcommand{\dataset}{\texttt{cleaned\_795}}
+\newcommand{\farTarget}{0,1\%}
+\newcommand{\variationScore}{\texttt{variation\_score}}
+\newcommand{\method}[1]{\texttt{#1}}
+\newcommand{\important}[1]{\textbf{\color{reportblue}#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newenvironment{researchbox}
+  {\begin{center}\begin{minipage}{0.92\textwidth}\color{reportblue}\hrule\vspace{0.5em}\color{black}}
+  {\vspace{0.5em}\color{reportblue}\hrule\end{minipage}\end{center}}
+
+\AtBeginDocument{\selectlanguage{vietnamese}}
+\emergencystretch=3em
+
+\begin{document}
+
+\pagenumbering{gobble}
+\input{frontmatter/titlepage}
+\cleardoublepage
+
+\pagenumbering{roman}
+\input{frontmatter/declaration}
+\input{frontmatter/acknowledgements}
+\input{frontmatter/abstract_vi}
+\input{frontmatter/abstract_en}
+
+\tableofcontents
+\cleardoublepage
+\listoffigures
+\cleardoublepage
+\listoftables
+\cleardoublepage
+\input{frontmatter/abbreviations}
+\cleardoublepage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\input{chapters/chapter1}
+\input{chapters/chapter2}
+\input{chapters/chapter3}
+\input{chapters/chapter4}
+\input{chapters/chapter5}
+
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+\printbibliography[title={TÀI LIỆU THAM KHẢO}]
+
+\appendix
+\input{chapters/appendix_a}
+\input{chapters/appendix_b}
+
+\end{document}
+

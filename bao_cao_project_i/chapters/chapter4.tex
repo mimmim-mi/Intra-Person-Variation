@@ -1,0 +1,372 @@
+\chapter{KẾT QUẢ THỰC NGHIỆM VÀ THẢO LUẬN}
+\label{chap:results}
+
+\section{Tổng quan kết quả}
+
+Chương này trả lời lần lượt hai câu hỏi nghiên cứu. Thứ nhất, biến thiên nội cá nhân có liên hệ như thế nào với
+độ khó xác thực và việc dùng nhiều ảnh enrollment mang lại lợi ích bao nhiêu. Thứ hai, cấu trúc bậc hai của
+tập embedding có chứa thông tin riêng của identity hay không, và thông tin đó đã đủ hữu ích để cải thiện
+xác thực hay chưa. Mọi kết quả chính được báo cáo trên test identity; development identity chỉ dùng để chọn
+ngưỡng, siêu tham số và trọng số fusion.
+
+Ba phát hiện xuyên suốt là:
+\begin{enumerate}[label=\arabic*)]
+  \item biến thiên cao gắn với false rejection cao, đặc biệt khi chỉ có một ảnh enrollment;
+  \item centroid của ba ảnh enrollment cải thiện rõ rệt và phần lớn lợi ích đã bão hòa tại $K=3$;
+  \item covariance có identity signal mạnh trong bài toán nhận dạng chữ ký biến thiên, nhưng chưa tạo ra
+        verification gain vượt centroid trong protocol hiện tại.
+\end{enumerate}
+
+\section{Cohort sau làm sạch và phân bố biến thiên}
+
+Sau khi loại 126 identity nghi nhiễu nhãn, cohort chính còn 795 identity với 159.272 ảnh. Số ảnh tối thiểu
+trên mỗi identity vẫn đủ lớn để tạo các tập rời nhau cho enrollment, probe và ước lượng covariance. Việc loại
+toàn bộ identity thay vì chỉ xóa một số ảnh giúp tránh đưa quyết định chủ quan ở mức ảnh vào ground truth.
+Đổi lại, kết luận của báo cáo được giới hạn trên cohort đã làm sạch, không đại diện cho toàn bộ CASIA-WebFace.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{variation_distribution.png}
+  \caption{Phân bố \variationScore{} của 795 identity sau làm sạch.}
+  \label{fig:variation-distribution-results}
+\end{figure}
+
+\variationScore{} có giá trị nhỏ nhất 0,1275, trung vị 0,2778 và lớn nhất 0,4301. Phân bố ở
+\Cref{fig:variation-distribution-results} cho thấy cohort không chỉ gồm hai cụm ``ổn định'' và ``không ổn định'', mà
+là một phổ liên tục. Vì vậy, chia ba nhóm low/medium/high chỉ là phép rời rạc hóa để diễn giải, còn phân tích
+tương quan vẫn sử dụng điểm liên tục. Toàn cohort có 290 identity low, 254 medium và 251 high; riêng test split
+có tương ứng 209, 173 và 170 identity.
+
+Kết quả này cũng cho thấy variation score không quá cao theo nghĩa tuyệt đối. Điều đó không phủ nhận bài toán:
+embedding ArcFace được huấn luyện để nén các ảnh cùng người, nên dispersion còn lại chính là phần biến thiên
+khó mà mô hình chưa loại bỏ hoàn toàn. Một thước đo có biên độ vừa phải vẫn có thể mang ý nghĩa nếu nó liên hệ
+ổn định với lỗi và có khả năng phân tầng identity.
+
+\section{Biến thiên và độ khó false rejection}
+
+\subsection{Tương quan ở các kích thước enrollment}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{variation_vs_frr.png}
+  \caption{Quan hệ giữa biến thiên nội cá nhân và FRR theo kích thước enrollment.}
+  \label{fig:variation-frr}
+\end{figure}
+
+Tại FAR mục tiêu \farTarget, Spearman correlation giữa \variationScore{} và FRR là 0,574 ở $K=1$;
+giảm còn 0,500 ở $K=3$, 0,467 ở $K=5$ và 0,442 ở $K=10$. Tương quan dương ở mọi $K$ xác nhận identity
+có dispersion cao vẫn khó xác thực hơn. Việc hệ số giảm khi tăng $K$ cho thấy multi-image enrollment đã hấp
+thụ một phần bất định của ảnh đại diện, nhưng không xóa hoàn toàn khác biệt độ khó giữa các identity.
+
+Không nên diễn giải các hệ số này như quan hệ nhân quả. Variation score và FRR đều được suy ra từ cùng không
+gian embedding; chất lượng ảnh, pose, tuổi, che khuất và lỗi căn chỉnh có thể đồng thời làm tăng cả hai. Kết
+luận phù hợp là variation score là một chỉ báo độ khó hữu ích ở cấp identity, chứ chưa phải nguyên nhân độc lập.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{metric_frr_correlations.png}
+  \caption{So sánh tương quan của các thước đo biến thiên với FRR.}
+  \label{fig:metric-correlations}
+\end{figure}
+
+\Cref{fig:metric-correlations} cho thấy không có một thước đo đơn lẻ giải thích toàn bộ lỗi. Các thống kê dựa
+trên khoảng cách tới centroid và genuine similarity phản ánh những lát cắt gần nhau nhưng không đồng nhất.
+Điều này ủng hộ cách mô tả nhiều chiều thay vì gán nhãn identity chỉ bằng một con số.
+
+\subsection{Khác biệt giữa các nhóm biến thiên}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{variation_group_frr.png}
+  \caption{FRR theo nhóm biến thiên và số ảnh enrollment.}
+  \label{fig:group-frr-overview}
+\end{figure}
+
+Ở $K=1$, nhóm high có FRR cao rõ rệt so với nhóm low. Khi tăng số ảnh, cả ba nhóm đều tốt hơn nhưng nhóm high
+thu được mức giảm tuyệt đối lớn nhất. Đây là bằng chứng trực tiếp cho ý nghĩa vận hành của phân tích biến thiên:
+những người dễ bị từ chối sai nhất cũng là những người hưởng lợi nhiều nhất từ enrollment nhiều ảnh.
+
+\section{Hiệu quả của centroid enrollment}
+
+\subsection{Kết quả tổng thể}
+
+\begin{table}[H]
+\centering
+\caption{Hiệu năng xác thực theo số ảnh enrollment trên paired test protocol.}
+\label{tab:paired-main}
+\begin{tabular}{rrrrr}
+\toprule
+$K$ & TAR tại FAR 0,1\% & FRR & EER & Gain TAR so với $K=1$ \\
+\midrule
+1  & 93,63\% & 6,37\% & 4,71\% & -- \\
+3  & 97,29\% & 2,71\% & 2,32\% & +3,66 điểm \% \\
+5  & 97,38\% & 2,62\% & -- & +3,75 điểm \% \\
+10 & 97,42\% & 2,58\% & -- & +3,79 điểm \% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.87\textwidth]{paired_overall_tar.png}
+  \caption{TAR tổng thể theo số ảnh enrollment tại FAR mục tiêu 0,1\%.}
+  \label{fig:paired-tar}
+\end{figure}
+
+Tăng từ một lên ba ảnh làm TAR tăng từ 93,63\% lên 97,29\%, đồng thời EER giảm từ 4,71\% xuống 2,32\%.
+Đây là thay đổi lớn nhất trên toàn dải $K$. Tăng tiếp từ $K=3$ lên $K=5$ chỉ thêm khoảng 0,09 điểm phần trăm
+TAR; từ $K=5$ lên $K=10$ chỉ thêm 0,04 điểm phần trăm. Hình dạng bão hòa phù hợp với vai trò của centroid:
+vài mẫu đầu giảm mạnh phương sai của đại diện, sau đó mỗi ảnh bổ sung đóng góp ngày càng ít.
+
+\subsection{So sánh ghép cặp ở cấp probe}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{paired_frr_reduction.png}
+  \caption{Phân bố mức giảm FRR theo identity khi tăng kích thước enrollment.}
+  \label{fig:paired-frr-reduction}
+\end{figure}
+
+Trên cùng 104.639 probe, $K=1\rightarrow3$ giảm FRR trung bình 3,69 điểm phần trăm, bootstrap 95\% CI
+$[3,08;4,36]$ điểm phần trăm. Có 74,64\% test identity được cải thiện. So sánh ghép cặp quan trọng hơn việc
+đặt cạnh hai con số độc lập, vì nó giữ nguyên probe, impostor pairs và nguồn ngẫu nhiên; chênh lệch quan sát được
+do đó chủ yếu đến từ enrollment representation.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{probe_rescue_rates.png}
+  \caption{Tỷ lệ probe bị từ chối ở cấu hình nhỏ và được cứu ở cấu hình lớn hơn.}
+  \label{fig:rescue-rate}
+\end{figure}
+
+Trong số các probe bị từ chối sai tại $K=1$, 57,60\% được $K=3$ chấp nhận đúng. ``Rescue rate'' làm cho gain
+dễ hiểu hơn TAR: hơn một nửa lỗi false rejection của enrollment một ảnh không còn xảy ra khi đại diện được tạo
+từ ba ảnh. Dù vậy, một số probe có thể chuyển ngược từ đúng sang sai; vì thế báo cáo đồng thời sử dụng net FRR
+reduction và transition counts thay vì chỉ nêu số probe được cứu.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\textwidth]{identity_frr_k1_vs_k3.png}
+  \caption{FRR của từng identity ở $K=1$ và $K=3$. Đường chéo biểu diễn không thay đổi.}
+  \label{fig:identity-frr}
+\end{figure}
+
+Phần lớn điểm nằm dưới đường chéo trong \Cref{fig:identity-frr}, nhưng mức cải thiện không đồng đều. Điều này
+nhấn mạnh rằng con số trung bình hệ thống che khuất tính dị biệt cá nhân. Một policy enrollment thích nghi có
+thể yêu cầu thêm ảnh cho identity có dispersion cao thay vì áp dụng cùng một $K$ cho tất cả.
+
+\subsection{Lợi ích theo mức biến thiên}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{paired_group_frr.png}
+  \caption{FRR trên paired protocol theo nhóm biến thiên.}
+  \label{fig:paired-group-frr}
+\end{figure}
+
+Nhóm biến thiên cao giảm FRR trung bình 5,53 điểm phần trăm khi chuyển từ $K=1$ sang $K=3$, và 95,88\%
+identity trong nhóm được cải thiện. Mức giảm tuyệt đối này lớn hơn trung bình toàn tập. Như vậy, multi-image
+enrollment không chỉ nâng metric chung mà còn tập trung lợi ích vào nhóm rủi ro false rejection cao.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{rescued_examples.png}
+  \caption{Ví dụ probe được cứu khi dùng centroid của ba ảnh enrollment.}
+  \label{fig:rescued-examples}
+\end{figure}
+
+Các ví dụ ở \Cref{fig:rescued-examples} minh họa cơ chế định tính: khi ảnh enrollment đơn lẻ mang trạng thái
+khác probe, similarity có thể thấp; centroid từ nhiều trạng thái ít phụ thuộc một ảnh cụ thể hơn. Hình chỉ dùng
+minh họa và không thay thế đánh giá định lượng trên toàn bộ probe.
+
+\subsection{Lựa chọn cấu hình thực tiễn}
+
+Kết quả tạo ra một trade-off rõ ràng. $K=3$ cần thêm hai ảnh so với enrollment đơn ảnh nhưng thu gần như toàn
+bộ gain có thể đạt bằng centroid. $K=5$ và $K=10$ tăng chi phí thu thập, lưu trữ và kiểm soát chất lượng trong
+khi giảm thêm FRR lần lượt chỉ khoảng 0,11 và 0,03 điểm phần trăm. Vì vậy, báo cáo chọn
+\important{$K=3$ làm cấu hình mặc định}; hệ thống có thể yêu cầu $K>3$ khi quality thấp hoặc variation cao.
+
+\section{Identity signal trong cấu trúc covariance}
+
+\subsection{Bài toán nhận dạng chữ ký biến thiên}
+
+Nếu covariance chỉ phản ánh nhiễu ngẫu nhiên của tập ảnh, hai covariance ước lượng từ hai tập rời nhau của
+cùng identity sẽ không giống nhau hơn hai identity bất kỳ. Thực nghiệm variation signature kiểm tra trực tiếp
+giả thuyết này sau khi PCA whitening chỉ được fit trên development split.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.87\textwidth]{variation_signature.png}
+  \caption{Khả năng ghép hai chữ ký covariance rời nhau của cùng identity.}
+  \label{fig:variation-signature}
+\end{figure}
+
+Với sample covariance, ROC-AUC của việc phân biệt matched và mismatched signature đạt 0,9898 ở cấu hình
+PCA 32 chiều, 25 ảnh mỗi tập. Rank-1 identification đạt 73,88\% và rank-5 đạt 88,01\%. Đây là bằng chứng mạnh
+rằng hướng và tương quan của residual không hoàn toàn chung cho toàn population; chúng có thành phần lặp lại
+theo identity.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả variation-signature tại cấu hình PCA 32, set size 25.}
+\label{tab:signature-main}
+\begin{tabular}{lrrr}
+\toprule
+Phương pháp covariance & ROC-AUC & Rank-1 & Rank-5 \\
+\midrule
+Sample covariance & 98,98\% & 73,88\% & 88,01\% \\
+Ledoit--Wolf shrinkage & 93,29\% & 50,11\% & -- \\
+Label shuffle control & 49,90\% & 0,04\% & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sample covariance tốt hơn Ledoit--Wolf trong bài toán signature không có nghĩa sample covariance luôn là ước
+lượng tốt hơn. Shrinkage kéo các eigenvalue về cấu trúc gần đẳng hướng, giúp ổn định nghịch đảo nhưng đồng thời
+có thể làm mờ các khác biệt nhỏ mà signature matching đang khai thác. Kết quả phụ thuộc mục tiêu sử dụng.
+
+\subsection{Độ bền theo kích thước tập và số chiều}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{signature_robustness.png}
+  \caption{Độ bền của variation signature theo PCA dimension và số ảnh mỗi tập.}
+  \label{fig:signature-robustness}
+\end{figure}
+
+\Cref{fig:signature-robustness} cho thấy identity signal tăng khi mỗi covariance được ước lượng từ nhiều ảnh.
+Đây là hành vi hợp lý của moment bậc hai: số tham số tăng theo bình phương số chiều nên covariance ở tập nhỏ
+có phương sai ước lượng lớn. Kết quả tốt nhất tại PCA 32, set size 25 cũng nhấn mạnh vai trò của dimension
+reduction; dùng toàn bộ 512 chiều với vài chục ảnh là bài toán underdetermined nghiêm trọng.
+
+\subsection{Negative controls và near-duplicate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{negative_controls.png}
+  \caption{So sánh signature thật với label-shuffle và near-duplicate controls.}
+  \label{fig:negative-controls}
+\end{figure}
+
+Khi hoán đổi nhãn 100 lần, AUC trung bình là 0,4990 và rank-1 là 0,036\%, gần mức ngẫu nhiên. Control này
+loại trừ khả năng pipeline tự tạo AUC cao chỉ do kích thước lớp hay cách lấy cặp. Với near-duplicate filtering,
+884 trên 159.272 ảnh ở 354 identity bị loại; tất cả 795 identity vẫn còn ít nhất 50 ảnh. AUC thay đổi từ 0,9889
+sang 0,9890, tức gần như không đổi. Do đó, identity signal không thể giải thích đơn giản bằng việc cùng một ảnh
+hoặc bản sao gần giống xuất hiện ở hai tập.
+
+Các control không chứng minh covariance đã học được ``trạng thái sinh học'' thuần túy. Những dấu vết ổn định
+khác như kiểu thu thập, background, camera, chất lượng hoặc đặc trưng dataset vẫn có thể góp phần. Kết luận
+đúng mức là covariance có cấu trúc lặp lại theo identity trong cohort và protocol hiện tại.
+
+\section{Covariance trong bài toán xác thực}
+
+\subsection{Second-order verification}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{second_order_verification_tar.png}
+  \caption{TAR của centroid, covariance-only và fusion trong second-order verification.}
+  \label{fig:second-order-tar}
+\end{figure}
+
+Mặc dù signature matching rất tốt, covariance-only không cạnh tranh được với centroid trong xác thực. Ở cấu
+hình $K=25,L=25$ với sample covariance, TAR tại FAR 0,1\% chỉ đạt 49,03\% và EER là 4,61\%. Quan trọng hơn,
+trọng số covariance do development split lựa chọn bằng 0 trong toàn bộ 160 trên 160 lần fit. Nói cách khác,
+fusion được tối ưu hợp lệ không tìm thấy lợi ích bổ sung ổn định ngoài centroid score.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{personal_covariance_gain.png}
+  \caption{Gain của personal covariance so với các baseline tương ứng.}
+  \label{fig:personal-covariance-gain}
+\end{figure}
+
+Không có mâu thuẫn giữa AUC signature gần 0,99 và fusion weight bằng 0. Hai bài toán hỏi hai điều khác nhau.
+Signature matching so sánh hai ước lượng covariance lớn và cân bằng; verification cần quyết định một probe
+hoặc một tập probe có thuộc template hay không ở FAR rất thấp. Một tín hiệu có thể đủ nhận ra ``hình dạng biến
+thiên'' khi có 25 ảnh mỗi phía, nhưng quá yếu hoặc quá tốn mẫu để bổ sung cho cosine centroid ở điều kiện triển khai.
+
+Một nguyên nhân thống kê là covariance 32 chiều có 528 phần tử đối xứng độc lập, trong khi centroid chỉ có 32
+thành phần trong không gian đã giảm chiều. Với 25 mẫu, ước lượng bậc hai vẫn nhiễu. Ngoài ra, ArcFace đã chủ
+động làm các embedding cùng identity tụ lại; phần residual còn lại có identity signal nhưng có thể không thẳng
+hàng với hướng phân biệt genuine/impostor tại đuôi FAR thấp.
+
+\subsection{Set-to-set verification}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{set_to_set_tar.png}
+  \caption{TAR set-to-set theo số ảnh enrollment $K$ và probe-set size $L$.}
+  \label{fig:set-to-set}
+\end{figure}
+
+Set-to-set experiment cho thấy khi cả hai phía đều có nhiều ảnh, centroid rất mạnh. Với $K=3,L=1$, TAR đạt
+96,99\%; giữ $K=3$ nhưng tăng lên $L=3$ đã đạt 99,99\%, và $L\ge5$ đạt 100\% trên protocol này. Kết quả không
+nên được hiểu là bài toán face verification nói chung đã giải quyết xong: CASIA-WebFace cohort đã lọc, số
+identity hữu hạn và protocol nội bộ dễ hơn benchmark cross-domain như IJB-C \cite{maze2018ijbc}. Tuy nhiên,
+nó cho thấy headroom cho mô hình covariance trên chính protocol này rất nhỏ.
+
+\section{Thảo luận tích hợp}
+
+\subsection{Project I đã mô hình hóa biến thiên nội cá nhân đến mức nào?}
+
+Đề tài đã mô hình hóa biến thiên ở hai mức. Moment bậc nhất được biểu diễn bằng centroid, còn độ phân tán và
+cấu trúc residual được biểu diễn bằng scalar metrics, eigenspectrum và covariance sau PCA whitening. Các mô
+hình này được kiểm tra bằng tương quan với FRR, group analysis, matched-signature discrimination và negative
+controls. Vì vậy, câu trả lời là \important{đã mô hình hóa thống kê được biến thiên nội cá nhân}.
+
+Tuy nhiên, ``mô hình hóa được'' không đồng nghĩa ``đã khai thác tối ưu''. Centroid khai thác biến thiên bằng
+cách trung bình hóa và đã đem lại gain thực tế lớn. Covariance chứng minh có identity signal bổ sung về mặt
+mô tả, nhưng scoring hiện tại chưa biến signal đó thành gain ở FAR thấp. Cách phát biểu chính xác là:
+\begin{researchbox}
+Project I đã định lượng và mô hình hóa thống kê biến thiên; đã khai thác hiệu quả moment bậc nhất thông qua
+multi-image centroid; đã phát hiện identity signal ở moment bậc hai, nhưng chưa có phương pháp khai thác
+covariance hiệu quả cho xác thực.
+\end{researchbox}
+
+\subsection{Trả lời câu hỏi nghiên cứu}
+
+\textbf{RQ1 -- Biến thiên có liên hệ với độ khó và multi-image enrollment có ích không?}
+Có. Variation score tương quan dương với FRR; nhóm high khó hơn và được hưởng lợi nhiều hơn. Ba ảnh enrollment
+giúp TAR tăng 3,66 điểm phần trăm tại FAR 0,1\%, giảm EER hơn một nửa và cứu 57,60\% lỗi của $K=1$.
+
+\textbf{RQ2 -- Covariance có thông tin danh tính bổ sung không?}
+Có về mặt cấu trúc: hai covariance từ các tập rời nhau của cùng identity có thể được ghép với AUC 0,9898,
+vượt xa shuffled control. Nhưng chưa có bằng chứng nó bổ sung verification utility cho centroid: development
+selection luôn chọn fusion weight bằng 0.
+
+\subsection{Ý nghĩa khoa học và thực tiễn}
+
+Về khoa học, kết quả phân biệt rõ ba mệnh đề thường bị trộn lẫn: có biến thiên, biến thiên có cấu trúc theo
+identity, và cấu trúc đó cải thiện quyết định xác thực. Đề tài xác nhận mạnh hai mệnh đề đầu nhưng chỉ xác nhận
+khai thác hiệu quả qua centroid, chưa qua covariance. Negative result này có giá trị vì nó đặt baseline và
+điều kiện kiểm chứng rõ cho mô hình học quan hệ ở Project II.
+
+Về thực tiễn, khuyến nghị hiện tại không yêu cầu huấn luyện lại ArcFace hay GPU mới. Hệ thống nên thu ba ảnh
+enrollment có trạng thái đa dạng, kiểm soát chất lượng và dùng centroid chuẩn hóa. Nếu có ngân sách, policy
+thích nghi có thể yêu cầu thêm ảnh cho người có variation score cao. Huấn luyện model từ đầu chưa được biện
+minh bởi kết quả: backbone pretrained đã cho baseline mạnh, còn nút thắt nằm ở cách biểu diễn tập và protocol.
+
+\subsection{Các mối đe dọa tới tính hợp lệ}
+
+\begin{itemize}
+  \item \textbf{Validity nội bộ:} nhãn gốc có nhiễu và việc loại 126 identity dựa trên heuristic cùng kiểm tra
+        trực quan. Báo cáo lưu manifest và không dùng identity bị loại, nhưng chưa có nhiều annotator độc lập.
+  \item \textbf{Validity thống kê:} các probe của cùng identity không độc lập hoàn toàn. Vì vậy bootstrap và
+        paired comparison được thực hiện ở cấp identity khi phù hợp, thay vì coi mọi pair là mẫu độc lập.
+  \item \textbf{Validity ngoại suy:} chỉ dùng một dataset và một backbone ArcFace. Kết luận chưa chắc giữ nguyên
+        trên dữ liệu video, cross-age, cross-domain hoặc thiết bị thực tế.
+  \item \textbf{Validity xây dựng:} variation score là proxy trong embedding space, không tách riêng pose,
+        illumination, age, expression và image quality.
+  \item \textbf{Ceiling effect:} set-to-set centroid gần bão hòa làm giảm khả năng quan sát gain của phương pháp
+        phức tạp. Project II cần protocol khó hơn, không nhất thiết phải chọn dataset ``xấu'' có chủ ý.
+\end{itemize}
+
+\section{Kết luận chương}
+
+Thực nghiệm xác nhận biến thiên nội cá nhân là yếu tố có ý nghĩa đối với false rejection. Centroid ba ảnh là
+giải pháp đơn giản, ổn định và có hiệu quả cao; tăng thêm ảnh sau $K=3$ đem lại lợi ích biên nhỏ. Covariance
+chứa signature theo identity được xác nhận qua split rời nhau và negative controls, nhưng scoring thống kê
+hiện tại chưa vượt được centroid. Đây là kết luận trung tâm và là ranh giới rõ giữa Project I và hướng học
+biểu diễn quan hệ trong Project II.
+

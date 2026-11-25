@@ -1,0 +1,11 @@
+{
+  "primary_metric": "variation_score",
+  "cutoff_source": "cleaned development identities only",
+  "low_max_inclusive": 0.2635256052017212,
+  "medium_max_inclusive": 0.2971511880556742,
+  "labels": [
+    "low",
+    "medium",
+    "high"
+  ]
+}

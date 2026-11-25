@@ -1,0 +1,260 @@
+2026-11-25 00:45:22,875 | INFO | Fitting development-only residual PCA whitening (64D)
+2026-11-25 00:45:27,813 | INFO | Signature robustness 1/150: repeat=0 dim=16 set=5 method=sample_covariance
+2026-11-25 00:45:28,335 | INFO | Signature robustness 2/150: repeat=0 dim=16 set=5 method=ledoit_wolf_covariance
+2026-11-25 00:45:29,685 | INFO | Signature robustness 3/150: repeat=0 dim=16 set=10 method=sample_covariance
+2026-11-25 00:45:30,121 | INFO | Signature robustness 4/150: repeat=0 dim=16 set=10 method=ledoit_wolf_covariance
+2026-11-25 00:45:31,367 | INFO | Signature robustness 5/150: repeat=0 dim=16 set=15 method=sample_covariance
+2026-11-25 00:45:31,835 | INFO | Signature robustness 6/150: repeat=0 dim=16 set=15 method=ledoit_wolf_covariance
+2026-11-25 00:45:33,240 | INFO | Signature robustness 7/150: repeat=0 dim=16 set=25 method=sample_covariance
+2026-11-25 00:45:33,691 | INFO | Signature robustness 8/150: repeat=0 dim=16 set=25 method=ledoit_wolf_covariance
+2026-11-25 00:45:35,103 | INFO | Signature robustness 9/150: repeat=0 dim=16 set=50 method=sample_covariance
+2026-11-25 00:45:35,514 | INFO | Signature robustness 10/150: repeat=0 dim=16 set=50 method=ledoit_wolf_covariance
+2026-11-25 00:45:36,879 | INFO | Signature robustness 11/150: repeat=0 dim=32 set=5 method=sample_covariance
+2026-11-25 00:45:37,465 | INFO | Signature robustness 12/150: repeat=0 dim=32 set=5 method=ledoit_wolf_covariance
+2026-11-25 00:45:39,033 | INFO | Signature robustness 13/150: repeat=0 dim=32 set=10 method=sample_covariance
+2026-11-25 00:45:39,715 | INFO | Signature robustness 14/150: repeat=0 dim=32 set=10 method=ledoit_wolf_covariance
+2026-11-25 00:45:41,135 | INFO | Signature robustness 15/150: repeat=0 dim=32 set=15 method=sample_covariance
+2026-11-25 00:45:41,727 | INFO | Signature robustness 16/150: repeat=0 dim=32 set=15 method=ledoit_wolf_covariance
+2026-11-25 00:45:43,148 | INFO | Signature robustness 17/150: repeat=0 dim=32 set=25 method=sample_covariance
+2026-11-25 00:45:55,078 | INFO | Signature robustness 18/150: repeat=0 dim=32 set=25 method=ledoit_wolf_covariance
+2026-11-25 00:45:56,856 | INFO | Signature robustness 19/150: repeat=0 dim=32 set=50 method=sample_covariance
+2026-11-25 00:45:57,498 | INFO | Signature robustness 20/150: repeat=0 dim=32 set=50 method=ledoit_wolf_covariance
+2026-11-25 00:45:59,079 | INFO | Signature robustness 21/150: repeat=0 dim=64 set=5 method=sample_covariance
+2026-11-25 00:46:00,360 | INFO | Signature robustness 22/150: repeat=0 dim=64 set=5 method=ledoit_wolf_covariance
+2026-11-25 00:46:02,714 | INFO | Signature robustness 23/150: repeat=0 dim=64 set=10 method=sample_covariance
+2026-11-25 00:46:04,012 | INFO | Signature robustness 24/150: repeat=0 dim=64 set=10 method=ledoit_wolf_covariance
+2026-11-25 00:46:06,458 | INFO | Signature robustness 25/150: repeat=0 dim=64 set=15 method=sample_covariance
+2026-11-25 00:46:07,677 | INFO | Signature robustness 26/150: repeat=0 dim=64 set=15 method=ledoit_wolf_covariance
+2026-11-25 00:46:10,234 | INFO | Signature robustness 27/150: repeat=0 dim=64 set=25 method=sample_covariance
+2026-11-25 00:46:11,498 | INFO | Signature robustness 28/150: repeat=0 dim=64 set=25 method=ledoit_wolf_covariance
+2026-11-25 00:46:13,719 | INFO | Signature robustness 29/150: repeat=0 dim=64 set=50 method=sample_covariance
+2026-11-25 00:46:14,393 | INFO | Signature robustness 30/150: repeat=0 dim=64 set=50 method=ledoit_wolf_covariance
+2026-11-25 00:46:17,081 | INFO | Signature robustness 31/150: repeat=1 dim=16 set=5 method=sample_covariance
+2026-11-25 00:46:17,603 | INFO | Signature robustness 32/150: repeat=1 dim=16 set=5 method=ledoit_wolf_covariance
+2026-11-25 00:46:18,804 | INFO | Signature robustness 33/150: repeat=1 dim=16 set=10 method=sample_covariance
+2026-11-25 00:46:19,254 | INFO | Signature robustness 34/150: repeat=1 dim=16 set=10 method=ledoit_wolf_covariance
+2026-11-25 00:46:20,524 | INFO | Signature robustness 35/150: repeat=1 dim=16 set=15 method=sample_covariance
+2026-11-25 00:46:21,076 | INFO | Signature robustness 36/150: repeat=1 dim=16 set=15 method=ledoit_wolf_covariance
+2026-11-25 00:46:22,363 | INFO | Signature robustness 37/150: repeat=1 dim=16 set=25 method=sample_covariance
+2026-11-25 00:46:22,862 | INFO | Signature robustness 38/150: repeat=1 dim=16 set=25 method=ledoit_wolf_covariance
+2026-11-25 00:46:24,031 | INFO | Signature robustness 39/150: repeat=1 dim=16 set=50 method=sample_covariance
+2026-11-25 00:46:24,486 | INFO | Signature robustness 40/150: repeat=1 dim=16 set=50 method=ledoit_wolf_covariance
+2026-11-25 00:46:25,700 | INFO | Signature robustness 41/150: repeat=1 dim=32 set=5 method=sample_covariance
+2026-11-25 00:46:26,353 | INFO | Signature robustness 42/150: repeat=1 dim=32 set=5 method=ledoit_wolf_covariance
+2026-11-25 00:46:27,800 | INFO | Signature robustness 43/150: repeat=1 dim=32 set=10 method=sample_covariance
+2026-11-25 00:46:28,262 | INFO | Signature robustness 44/150: repeat=1 dim=32 set=10 method=ledoit_wolf_covariance
+2026-11-25 00:46:29,892 | INFO | Signature robustness 45/150: repeat=1 dim=32 set=15 method=sample_covariance
+2026-11-25 00:46:30,511 | INFO | Signature robustness 46/150: repeat=1 dim=32 set=15 method=ledoit_wolf_covariance
+2026-11-25 00:46:31,914 | INFO | Signature robustness 47/150: repeat=1 dim=32 set=25 method=sample_covariance
+2026-11-25 00:46:43,344 | INFO | Signature robustness 48/150: repeat=1 dim=32 set=25 method=ledoit_wolf_covariance
+2026-11-25 00:46:44,851 | INFO | Signature robustness 49/150: repeat=1 dim=32 set=50 method=sample_covariance
+2026-11-25 00:46:45,545 | INFO | Signature robustness 50/150: repeat=1 dim=32 set=50 method=ledoit_wolf_covariance
+2026-11-25 00:46:47,080 | INFO | Signature robustness 51/150: repeat=1 dim=64 set=5 method=sample_covariance
+2026-11-25 00:46:48,075 | INFO | Signature robustness 52/150: repeat=1 dim=64 set=5 method=ledoit_wolf_covariance
+2026-11-25 00:46:50,360 | INFO | Signature robustness 53/150: repeat=1 dim=64 set=10 method=sample_covariance
+2026-11-25 00:46:51,422 | INFO | Signature robustness 54/150: repeat=1 dim=64 set=10 method=ledoit_wolf_covariance
+2026-11-25 00:46:53,840 | INFO | Signature robustness 55/150: repeat=1 dim=64 set=15 method=sample_covariance
+2026-11-25 00:46:55,060 | INFO | Signature robustness 56/150: repeat=1 dim=64 set=15 method=ledoit_wolf_covariance
+2026-11-25 00:46:57,330 | INFO | Signature robustness 57/150: repeat=1 dim=64 set=25 method=sample_covariance
+2026-11-25 00:46:58,432 | INFO | Signature robustness 58/150: repeat=1 dim=64 set=25 method=ledoit_wolf_covariance
+2026-11-25 00:47:00,708 | INFO | Signature robustness 59/150: repeat=1 dim=64 set=50 method=sample_covariance
+2026-11-25 00:47:01,837 | INFO | Signature robustness 60/150: repeat=1 dim=64 set=50 method=ledoit_wolf_covariance
+2026-11-25 00:47:04,338 | INFO | Signature robustness 61/150: repeat=2 dim=16 set=5 method=sample_covariance
+2026-11-25 00:47:04,808 | INFO | Signature robustness 62/150: repeat=2 dim=16 set=5 method=ledoit_wolf_covariance
+2026-11-25 00:47:06,000 | INFO | Signature robustness 63/150: repeat=2 dim=16 set=10 method=sample_covariance
+2026-11-25 00:47:06,354 | INFO | Signature robustness 64/150: repeat=2 dim=16 set=10 method=ledoit_wolf_covariance
+2026-11-25 00:47:07,430 | INFO | Signature robustness 65/150: repeat=2 dim=16 set=15 method=sample_covariance
+2026-11-25 00:47:07,865 | INFO | Signature robustness 66/150: repeat=2 dim=16 set=15 method=ledoit_wolf_covariance
+2026-11-25 00:47:09,045 | INFO | Signature robustness 67/150: repeat=2 dim=16 set=25 method=sample_covariance
+2026-11-25 00:47:09,473 | INFO | Signature robustness 68/150: repeat=2 dim=16 set=25 method=ledoit_wolf_covariance
+2026-11-25 00:47:10,638 | INFO | Signature robustness 69/150: repeat=2 dim=16 set=50 method=sample_covariance
+2026-11-25 00:47:11,013 | INFO | Signature robustness 70/150: repeat=2 dim=16 set=50 method=ledoit_wolf_covariance
+2026-11-25 00:47:12,227 | INFO | Signature robustness 71/150: repeat=2 dim=32 set=5 method=sample_covariance
+2026-11-25 00:47:12,866 | INFO | Signature robustness 72/150: repeat=2 dim=32 set=5 method=ledoit_wolf_covariance
+2026-11-25 00:47:14,461 | INFO | Signature robustness 73/150: repeat=2 dim=32 set=10 method=sample_covariance
+2026-11-25 00:47:15,076 | INFO | Signature robustness 74/150: repeat=2 dim=32 set=10 method=ledoit_wolf_covariance
+2026-11-25 00:47:16,721 | INFO | Signature robustness 75/150: repeat=2 dim=32 set=15 method=sample_covariance
+2026-11-25 00:47:17,190 | INFO | Signature robustness 76/150: repeat=2 dim=32 set=15 method=ledoit_wolf_covariance
+2026-11-25 00:47:18,778 | INFO | Signature robustness 77/150: repeat=2 dim=32 set=25 method=sample_covariance
+2026-11-25 00:47:31,030 | INFO | Signature robustness 78/150: repeat=2 dim=32 set=25 method=ledoit_wolf_covariance
+2026-11-25 00:47:32,458 | INFO | Signature robustness 79/150: repeat=2 dim=32 set=50 method=sample_covariance
+2026-11-25 00:47:33,130 | INFO | Signature robustness 80/150: repeat=2 dim=32 set=50 method=ledoit_wolf_covariance
+2026-11-25 00:47:34,774 | INFO | Signature robustness 81/150: repeat=2 dim=64 set=5 method=sample_covariance
+2026-11-25 00:47:36,193 | INFO | Signature robustness 82/150: repeat=2 dim=64 set=5 method=ledoit_wolf_covariance
+2026-11-25 00:47:38,575 | INFO | Signature robustness 83/150: repeat=2 dim=64 set=10 method=sample_covariance
+2026-11-25 00:47:39,791 | INFO | Signature robustness 84/150: repeat=2 dim=64 set=10 method=ledoit_wolf_covariance
+2026-11-25 00:47:41,689 | INFO | Signature robustness 85/150: repeat=2 dim=64 set=15 method=sample_covariance
+2026-11-25 00:47:42,449 | INFO | Signature robustness 86/150: repeat=2 dim=64 set=15 method=ledoit_wolf_covariance
+2026-11-25 00:47:45,345 | INFO | Signature robustness 87/150: repeat=2 dim=64 set=25 method=sample_covariance
+2026-11-25 00:47:46,590 | INFO | Signature robustness 88/150: repeat=2 dim=64 set=25 method=ledoit_wolf_covariance
+2026-11-25 00:47:48,937 | INFO | Signature robustness 89/150: repeat=2 dim=64 set=50 method=sample_covariance
+2026-11-25 00:47:50,070 | INFO | Signature robustness 90/150: repeat=2 dim=64 set=50 method=ledoit_wolf_covariance
+2026-11-25 00:47:52,458 | INFO | Signature robustness 91/150: repeat=3 dim=16 set=5 method=sample_covariance
+2026-11-25 00:47:52,842 | INFO | Signature robustness 92/150: repeat=3 dim=16 set=5 method=ledoit_wolf_covariance
+2026-11-25 00:47:54,121 | INFO | Signature robustness 93/150: repeat=3 dim=16 set=10 method=sample_covariance
+2026-11-25 00:47:54,661 | INFO | Signature robustness 94/150: repeat=3 dim=16 set=10 method=ledoit_wolf_covariance
+2026-11-25 00:47:55,879 | INFO | Signature robustness 95/150: repeat=3 dim=16 set=15 method=sample_covariance
+2026-11-25 00:47:56,353 | INFO | Signature robustness 96/150: repeat=3 dim=16 set=15 method=ledoit_wolf_covariance
+2026-11-25 00:47:57,603 | INFO | Signature robustness 97/150: repeat=3 dim=16 set=25 method=sample_covariance
+2026-11-25 00:47:58,149 | INFO | Signature robustness 98/150: repeat=3 dim=16 set=25 method=ledoit_wolf_covariance
+2026-11-25 00:47:59,569 | INFO | Signature robustness 99/150: repeat=3 dim=16 set=50 method=sample_covariance
+2026-11-25 00:48:00,006 | INFO | Signature robustness 100/150: repeat=3 dim=16 set=50 method=ledoit_wolf_covariance
+2026-11-25 00:48:01,261 | INFO | Signature robustness 101/150: repeat=3 dim=32 set=5 method=sample_covariance
+2026-11-25 00:48:02,021 | INFO | Signature robustness 102/150: repeat=3 dim=32 set=5 method=ledoit_wolf_covariance
+2026-11-25 00:48:03,490 | INFO | Signature robustness 103/150: repeat=3 dim=32 set=10 method=sample_covariance
+2026-11-25 00:48:04,141 | INFO | Signature robustness 104/150: repeat=3 dim=32 set=10 method=ledoit_wolf_covariance
+2026-11-25 00:48:05,601 | INFO | Signature robustness 105/150: repeat=3 dim=32 set=15 method=sample_covariance
+2026-11-25 00:48:06,417 | INFO | Signature robustness 106/150: repeat=3 dim=32 set=15 method=ledoit_wolf_covariance
+2026-11-25 00:48:07,859 | INFO | Signature robustness 107/150: repeat=3 dim=32 set=25 method=sample_covariance
+2026-11-25 00:48:19,553 | INFO | Signature robustness 108/150: repeat=3 dim=32 set=25 method=ledoit_wolf_covariance
+2026-11-25 00:48:20,995 | INFO | Signature robustness 109/150: repeat=3 dim=32 set=50 method=sample_covariance
+2026-11-25 00:48:21,411 | INFO | Signature robustness 110/150: repeat=3 dim=32 set=50 method=ledoit_wolf_covariance
+2026-11-25 00:48:23,350 | INFO | Signature robustness 111/150: repeat=3 dim=64 set=5 method=sample_covariance
+2026-11-25 00:48:24,534 | INFO | Signature robustness 112/150: repeat=3 dim=64 set=5 method=ledoit_wolf_covariance
+2026-11-25 00:48:27,005 | INFO | Signature robustness 113/150: repeat=3 dim=64 set=10 method=sample_covariance
+2026-11-25 00:48:28,239 | INFO | Signature robustness 114/150: repeat=3 dim=64 set=10 method=ledoit_wolf_covariance
+2026-11-25 00:48:30,399 | INFO | Signature robustness 115/150: repeat=3 dim=64 set=15 method=sample_covariance
+2026-11-25 00:48:31,666 | INFO | Signature robustness 116/150: repeat=3 dim=64 set=15 method=ledoit_wolf_covariance
+2026-11-25 00:48:34,307 | INFO | Signature robustness 117/150: repeat=3 dim=64 set=25 method=sample_covariance
+2026-11-25 00:48:35,136 | INFO | Signature robustness 118/150: repeat=3 dim=64 set=25 method=ledoit_wolf_covariance
+2026-11-25 00:48:37,800 | INFO | Signature robustness 119/150: repeat=3 dim=64 set=50 method=sample_covariance
+2026-11-25 00:48:39,171 | INFO | Signature robustness 120/150: repeat=3 dim=64 set=50 method=ledoit_wolf_covariance
+2026-11-25 00:48:42,657 | INFO | Signature robustness 121/150: repeat=4 dim=16 set=5 method=sample_covariance
+2026-11-25 00:48:43,080 | INFO | Signature robustness 122/150: repeat=4 dim=16 set=5 method=ledoit_wolf_covariance
+2026-11-25 00:48:44,607 | INFO | Signature robustness 123/150: repeat=4 dim=16 set=10 method=sample_covariance
+2026-11-25 00:48:45,031 | INFO | Signature robustness 124/150: repeat=4 dim=16 set=10 method=ledoit_wolf_covariance
+2026-11-25 00:48:46,341 | INFO | Signature robustness 125/150: repeat=4 dim=16 set=15 method=sample_covariance
+2026-11-25 00:48:46,794 | INFO | Signature robustness 126/150: repeat=4 dim=16 set=15 method=ledoit_wolf_covariance
+2026-11-25 00:48:48,376 | INFO | Signature robustness 127/150: repeat=4 dim=16 set=25 method=sample_covariance
+2026-11-25 00:48:48,859 | INFO | Signature robustness 128/150: repeat=4 dim=16 set=25 method=ledoit_wolf_covariance
+2026-11-25 00:48:50,557 | INFO | Signature robustness 129/150: repeat=4 dim=16 set=50 method=sample_covariance
+2026-11-25 00:48:51,318 | INFO | Signature robustness 130/150: repeat=4 dim=16 set=50 method=ledoit_wolf_covariance
+2026-11-25 00:48:54,716 | INFO | Signature robustness 131/150: repeat=4 dim=32 set=5 method=sample_covariance
+2026-11-25 00:48:55,447 | INFO | Signature robustness 132/150: repeat=4 dim=32 set=5 method=ledoit_wolf_covariance
+2026-11-25 00:48:58,812 | INFO | Signature robustness 133/150: repeat=4 dim=32 set=10 method=sample_covariance
+2026-11-25 00:48:59,565 | INFO | Signature robustness 134/150: repeat=4 dim=32 set=10 method=ledoit_wolf_covariance
+2026-11-25 00:49:03,203 | INFO | Signature robustness 135/150: repeat=4 dim=32 set=15 method=sample_covariance
+2026-11-25 00:49:04,041 | INFO | Signature robustness 136/150: repeat=4 dim=32 set=15 method=ledoit_wolf_covariance
+2026-11-25 00:49:07,320 | INFO | Signature robustness 137/150: repeat=4 dim=32 set=25 method=sample_covariance
+2026-11-25 00:49:16,999 | INFO | Signature robustness 138/150: repeat=4 dim=32 set=25 method=ledoit_wolf_covariance
+2026-11-25 00:49:20,405 | INFO | Signature robustness 139/150: repeat=4 dim=32 set=50 method=sample_covariance
+2026-11-25 00:49:21,189 | INFO | Signature robustness 140/150: repeat=4 dim=32 set=50 method=ledoit_wolf_covariance
+2026-11-25 00:49:25,144 | INFO | Signature robustness 141/150: repeat=4 dim=64 set=5 method=sample_covariance
+2026-11-25 00:49:26,168 | INFO | Signature robustness 142/150: repeat=4 dim=64 set=5 method=ledoit_wolf_covariance
+2026-11-25 00:49:30,742 | INFO | Signature robustness 143/150: repeat=4 dim=64 set=10 method=sample_covariance
+2026-11-25 00:49:31,930 | INFO | Signature robustness 144/150: repeat=4 dim=64 set=10 method=ledoit_wolf_covariance
+2026-11-25 00:49:36,923 | INFO | Signature robustness 145/150: repeat=4 dim=64 set=15 method=sample_covariance
+2026-11-25 00:49:38,121 | INFO | Signature robustness 146/150: repeat=4 dim=64 set=15 method=ledoit_wolf_covariance
+2026-11-25 00:49:42,955 | INFO | Signature robustness 147/150: repeat=4 dim=64 set=25 method=sample_covariance
+2026-11-25 00:49:44,081 | INFO | Signature robustness 148/150: repeat=4 dim=64 set=25 method=ledoit_wolf_covariance
+2026-11-25 00:49:49,090 | INFO | Signature robustness 149/150: repeat=4 dim=64 set=50 method=sample_covariance
+2026-11-25 00:49:50,178 | INFO | Signature robustness 150/150: repeat=4 dim=64 set=50 method=ledoit_wolf_covariance
+2026-11-25 00:49:57,685 | INFO | Near-duplicate audit 100/795
+2026-11-25 00:49:59,258 | INFO | Near-duplicate audit 200/795
+2026-11-25 00:50:00,825 | INFO | Near-duplicate audit 300/795
+2026-11-25 00:50:02,651 | INFO | Near-duplicate audit 400/795
+2026-11-25 00:50:04,281 | INFO | Near-duplicate audit 500/795
+2026-11-25 00:50:06,337 | INFO | Near-duplicate audit 600/795
+2026-11-25 00:50:08,103 | INFO | Near-duplicate audit 700/795
+2026-11-25 00:50:09,727 | INFO | Near-duplicate audit 795/795
+2026-11-25 00:50:37,381 | INFO | Set-to-set 1/100: repeat=0 K=3 L=1
+2026-11-25 00:50:38,486 | INFO | Set-to-set 2/100: repeat=0 K=3 L=3
+2026-11-25 00:50:42,192 | INFO | Set-to-set 3/100: repeat=0 K=3 L=5
+2026-11-25 00:50:46,068 | INFO | Set-to-set 4/100: repeat=0 K=3 L=10
+2026-11-25 00:50:49,770 | INFO | Set-to-set 5/100: repeat=0 K=3 L=25
+2026-11-25 00:50:55,439 | INFO | Set-to-set 6/100: repeat=0 K=5 L=1
+2026-11-25 00:50:56,658 | INFO | Set-to-set 7/100: repeat=0 K=5 L=3
+2026-11-25 00:51:00,570 | INFO | Set-to-set 8/100: repeat=0 K=5 L=5
+2026-11-25 00:51:04,536 | INFO | Set-to-set 9/100: repeat=0 K=5 L=10
+2026-11-25 00:51:08,879 | INFO | Set-to-set 10/100: repeat=0 K=5 L=25
+2026-11-25 00:51:14,748 | INFO | Set-to-set 11/100: repeat=0 K=10 L=1
+2026-11-25 00:51:16,097 | INFO | Set-to-set 12/100: repeat=0 K=10 L=3
+2026-11-25 00:51:20,031 | INFO | Set-to-set 13/100: repeat=0 K=10 L=5
+2026-11-25 00:51:23,916 | INFO | Set-to-set 14/100: repeat=0 K=10 L=10
+2026-11-25 00:51:27,999 | INFO | Set-to-set 15/100: repeat=0 K=10 L=25
+2026-11-25 00:51:33,766 | INFO | Set-to-set 16/100: repeat=0 K=25 L=1
+2026-11-25 00:51:34,365 | INFO | Set-to-set 17/100: repeat=0 K=25 L=3
+2026-11-25 00:51:36,246 | INFO | Set-to-set 18/100: repeat=0 K=25 L=5
+2026-11-25 00:51:38,111 | INFO | Set-to-set 19/100: repeat=0 K=25 L=10
+2026-11-25 00:51:40,111 | INFO | Set-to-set 20/100: repeat=0 K=25 L=25
+2026-11-25 00:52:00,948 | INFO | Set-to-set 21/100: repeat=1 K=3 L=1
+2026-11-25 00:52:02,166 | INFO | Set-to-set 22/100: repeat=1 K=3 L=3
+2026-11-25 00:52:06,175 | INFO | Set-to-set 23/100: repeat=1 K=3 L=5
+2026-11-25 00:52:09,956 | INFO | Set-to-set 24/100: repeat=1 K=3 L=10
+2026-11-25 00:52:14,022 | INFO | Set-to-set 25/100: repeat=1 K=3 L=25
+2026-11-25 00:52:20,219 | INFO | Set-to-set 26/100: repeat=1 K=5 L=1
+2026-11-25 00:52:21,746 | INFO | Set-to-set 27/100: repeat=1 K=5 L=3
+2026-11-25 00:52:27,046 | INFO | Set-to-set 28/100: repeat=1 K=5 L=5
+2026-11-25 00:52:31,550 | INFO | Set-to-set 29/100: repeat=1 K=5 L=10
+2026-11-25 00:52:35,907 | INFO | Set-to-set 30/100: repeat=1 K=5 L=25
+2026-11-25 00:52:42,492 | INFO | Set-to-set 31/100: repeat=1 K=10 L=1
+2026-11-25 00:52:43,931 | INFO | Set-to-set 32/100: repeat=1 K=10 L=3
+2026-11-25 00:52:48,141 | INFO | Set-to-set 33/100: repeat=1 K=10 L=5
+2026-11-25 00:52:52,345 | INFO | Set-to-set 34/100: repeat=1 K=10 L=10
+2026-11-25 00:52:56,295 | INFO | Set-to-set 35/100: repeat=1 K=10 L=25
+2026-11-25 00:53:02,047 | INFO | Set-to-set 36/100: repeat=1 K=25 L=1
+2026-11-25 00:53:03,438 | INFO | Set-to-set 37/100: repeat=1 K=25 L=3
+2026-11-25 00:53:07,849 | INFO | Set-to-set 38/100: repeat=1 K=25 L=5
+2026-11-25 00:53:12,009 | INFO | Set-to-set 39/100: repeat=1 K=25 L=10
+2026-11-25 00:53:16,301 | INFO | Set-to-set 40/100: repeat=1 K=25 L=25
+2026-11-25 00:53:42,374 | INFO | Set-to-set 41/100: repeat=2 K=3 L=1
+2026-11-25 00:53:42,939 | INFO | Set-to-set 42/100: repeat=2 K=3 L=3
+2026-11-25 00:53:44,950 | INFO | Set-to-set 43/100: repeat=2 K=3 L=5
+2026-11-25 00:53:46,923 | INFO | Set-to-set 44/100: repeat=2 K=3 L=10
+2026-11-25 00:53:48,827 | INFO | Set-to-set 45/100: repeat=2 K=3 L=25
+2026-11-25 00:53:51,171 | INFO | Set-to-set 46/100: repeat=2 K=5 L=1
+2026-11-25 00:53:51,718 | INFO | Set-to-set 47/100: repeat=2 K=5 L=3
+2026-11-25 00:53:53,540 | INFO | Set-to-set 48/100: repeat=2 K=5 L=5
+2026-11-25 00:53:55,401 | INFO | Set-to-set 49/100: repeat=2 K=5 L=10
+2026-11-25 00:53:57,158 | INFO | Set-to-set 50/100: repeat=2 K=5 L=25
+2026-11-25 00:53:59,506 | INFO | Set-to-set 51/100: repeat=2 K=10 L=1
+2026-11-25 00:54:00,051 | INFO | Set-to-set 52/100: repeat=2 K=10 L=3
+2026-11-25 00:54:01,831 | INFO | Set-to-set 53/100: repeat=2 K=10 L=5
+2026-11-25 00:54:03,769 | INFO | Set-to-set 54/100: repeat=2 K=10 L=10
+2026-11-25 00:54:05,626 | INFO | Set-to-set 55/100: repeat=2 K=10 L=25
+2026-11-25 00:54:08,008 | INFO | Set-to-set 56/100: repeat=2 K=25 L=1
+2026-11-25 00:54:08,564 | INFO | Set-to-set 57/100: repeat=2 K=25 L=3
+2026-11-25 00:54:10,441 | INFO | Set-to-set 58/100: repeat=2 K=25 L=5
+2026-11-25 00:54:12,367 | INFO | Set-to-set 59/100: repeat=2 K=25 L=10
+2026-11-25 00:54:14,263 | INFO | Set-to-set 60/100: repeat=2 K=25 L=25
+2026-11-25 00:54:23,504 | INFO | Set-to-set 61/100: repeat=3 K=3 L=1
+2026-11-25 00:54:24,078 | INFO | Set-to-set 62/100: repeat=3 K=3 L=3
+2026-11-25 00:54:26,051 | INFO | Set-to-set 63/100: repeat=3 K=3 L=5
+2026-11-25 00:54:27,964 | INFO | Set-to-set 64/100: repeat=3 K=3 L=10
+2026-11-25 00:54:29,854 | INFO | Set-to-set 65/100: repeat=3 K=3 L=25
+2026-11-25 00:54:32,285 | INFO | Set-to-set 66/100: repeat=3 K=5 L=1
+2026-11-25 00:54:32,896 | INFO | Set-to-set 67/100: repeat=3 K=5 L=3
+2026-11-25 00:54:34,807 | INFO | Set-to-set 68/100: repeat=3 K=5 L=5
+2026-11-25 00:54:36,710 | INFO | Set-to-set 69/100: repeat=3 K=5 L=10
+2026-11-25 00:54:38,555 | INFO | Set-to-set 70/100: repeat=3 K=5 L=25
+2026-11-25 00:54:41,082 | INFO | Set-to-set 71/100: repeat=3 K=10 L=1
+2026-11-25 00:54:41,756 | INFO | Set-to-set 72/100: repeat=3 K=10 L=3
+2026-11-25 00:54:43,773 | INFO | Set-to-set 73/100: repeat=3 K=10 L=5
+2026-11-25 00:54:45,706 | INFO | Set-to-set 74/100: repeat=3 K=10 L=10
+2026-11-25 00:54:47,681 | INFO | Set-to-set 75/100: repeat=3 K=10 L=25
+2026-11-25 00:54:50,104 | INFO | Set-to-set 76/100: repeat=3 K=25 L=1
+2026-11-25 00:54:50,715 | INFO | Set-to-set 77/100: repeat=3 K=25 L=3
+2026-11-25 00:54:52,815 | INFO | Set-to-set 78/100: repeat=3 K=25 L=5
+2026-11-25 00:54:55,032 | INFO | Set-to-set 79/100: repeat=3 K=25 L=10
+2026-11-25 00:54:57,834 | INFO | Set-to-set 80/100: repeat=3 K=25 L=25
+2026-11-25 00:55:24,435 | INFO | Set-to-set 81/100: repeat=4 K=3 L=1
+2026-11-25 00:55:25,848 | INFO | Set-to-set 82/100: repeat=4 K=3 L=3
+2026-11-25 00:55:30,427 | INFO | Set-to-set 83/100: repeat=4 K=3 L=5
+2026-11-25 00:55:34,798 | INFO | Set-to-set 84/100: repeat=4 K=3 L=10
+2026-11-25 00:55:39,120 | INFO | Set-to-set 85/100: repeat=4 K=3 L=25
+2026-11-25 00:55:45,462 | INFO | Set-to-set 86/100: repeat=4 K=5 L=1
+2026-11-25 00:55:46,697 | INFO | Set-to-set 87/100: repeat=4 K=5 L=3
+2026-11-25 00:55:51,043 | INFO | Set-to-set 88/100: repeat=4 K=5 L=5
+2026-11-25 00:55:55,353 | INFO | Set-to-set 89/100: repeat=4 K=5 L=10
+2026-11-25 00:55:57,726 | INFO | Set-to-set 90/100: repeat=4 K=5 L=25
+2026-11-25 00:56:03,760 | INFO | Set-to-set 91/100: repeat=4 K=10 L=1
+2026-11-25 00:56:05,189 | INFO | Set-to-set 92/100: repeat=4 K=10 L=3
+2026-11-25 00:56:09,338 | INFO | Set-to-set 93/100: repeat=4 K=10 L=5
+2026-11-25 00:56:13,083 | INFO | Set-to-set 94/100: repeat=4 K=10 L=10
+2026-11-25 00:56:17,142 | INFO | Set-to-set 95/100: repeat=4 K=10 L=25
+2026-11-25 00:56:22,885 | INFO | Set-to-set 96/100: repeat=4 K=25 L=1
+2026-11-25 00:56:24,126 | INFO | Set-to-set 97/100: repeat=4 K=25 L=3
+2026-11-25 00:56:28,588 | INFO | Set-to-set 98/100: repeat=4 K=25 L=5
+2026-11-25 00:56:32,706 | INFO | Set-to-set 99/100: repeat=4 K=25 L=10
+2026-11-25 00:56:36,719 | INFO | Set-to-set 100/100: repeat=4 K=25 L=25
+2026-11-25 00:57:14,412 | INFO | Completed in 11.85 minutes: D:\Project I\ket_qua_robustness_set_to_set

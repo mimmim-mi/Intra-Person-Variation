@@ -1,0 +1,116 @@
+\babel@toc {english}{}\relax 
+\babel@toc {vietnamese}{}\relax 
+\contentsline {chapter}{Lời cam đoan}{i}{chapter*.1}%
+\contentsline {chapter}{Lời cảm ơn}{ii}{chapter*.2}%
+\contentsline {chapter}{Tóm tắt}{iii}{chapter*.3}%
+\contentsline {chapter}{Abstract}{iv}{chapter*.4}%
+\babel@toc {english}{}\relax 
+\babel@toc {vietnamese}{}\relax 
+\contentsline {chapter}{Danh mục từ viết tắt và ký hiệu}{xi}{chapter*.5}%
+\contentsline {chapter}{\numberline {1}GIỚI THIỆU ĐỀ TÀI}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Bối cảnh nghiên cứu}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Vấn đề nghiên cứu}{2}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Mục tiêu nghiên cứu}{2}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Phạm vi và giả định}{3}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Đóng góp của đề tài}{3}{section.1.5}%
+\contentsline {subsection}{\numberline {1.5.1}Quy trình làm sạch nhãn có kiểm soát}{3}{subsection.1.5.1}%
+\contentsline {subsection}{\numberline {1.5.2}Định lượng biến thiên ở cấp identity}{3}{subsection.1.5.2}%
+\contentsline {subsection}{\numberline {1.5.3}Paired enrollment protocol}{4}{subsection.1.5.3}%
+\contentsline {subsection}{\numberline {1.5.4}Tách tín hiệu covariance khỏi utility verification}{4}{subsection.1.5.4}%
+\contentsline {subsection}{\numberline {1.5.5}Robustness và negative controls}{4}{subsection.1.5.5}%
+\contentsline {section}{\numberline {1.6}Kết quả chính ở mức khái quát}{4}{section.1.6}%
+\contentsline {section}{\numberline {1.7}Cấu trúc báo cáo}{4}{section.1.7}%
+\contentsline {chapter}{\numberline {2}CƠ SỞ LÝ THUYẾT VÀ NGHIÊN CỨU LIÊN QUAN}{6}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Từ ảnh khuôn mặt đến biểu diễn vector}{6}{section.2.1}%
+\contentsline {section}{\numberline {2.2}ArcFace và hình học góc}{6}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Face verification và các loại score}{7}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Genuine và impostor comparison}{7}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}FAR, FRR và TAR}{7}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}Ngưỡng development và matched-FAR diagnostic}{7}{subsection.2.3.3}%
+\contentsline {section}{\numberline {2.4}Mô hình centroid cho multi-image enrollment}{8}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Định lượng biến thiên nội cá nhân}{8}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Residual quanh mean identity}{8}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Variation score}{9}{subsection.2.5.2}%
+\contentsline {subsection}{\numberline {2.5.3}Giới hạn của scalar variation}{9}{subsection.2.5.3}%
+\contentsline {section}{\numberline {2.6}PCA whitening trên residual}{9}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Covariance và shrinkage}{10}{section.2.7}%
+\contentsline {subsection}{\numberline {2.7.1}Sample covariance}{10}{subsection.2.7.1}%
+\contentsline {subsection}{\numberline {2.7.2}Diagonal variance và off-diagonal relation}{10}{subsection.2.7.2}%
+\contentsline {subsection}{\numberline {2.7.3}Ledoit--Wolf shrinkage}{10}{subsection.2.7.3}%
+\contentsline {section}{\numberline {2.8}Mô hình Gaussian và personal covariance score}{11}{section.2.8}%
+\contentsline {section}{\numberline {2.9}Probabilistic và quality-aware face representation}{11}{section.2.9}%
+\contentsline {section}{\numberline {2.10}Kiểm định ghép cặp và kiểm soát nhiều phép thử}{11}{section.2.10}%
+\contentsline {section}{\numberline {2.11}Khoảng trống nghiên cứu của Project I}{12}{section.2.11}%
+\contentsline {chapter}{\numberline {3}DỮ LIỆU VÀ PHƯƠNG PHÁP NGHIÊN CỨU}{13}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Tổng quan quy trình}{13}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Dữ liệu CASIA-WebFace và embedding}{13}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Phân tích chất lượng nhãn}{14}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Động lực}{14}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Heuristic sàng lọc}{14}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.3}Quyết định loại identity}{14}{subsection.3.3.3}%
+\contentsline {section}{\numberline {3.4}Identity split và chống rò rỉ dữ liệu}{15}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Định lượng biến thiên}{15}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Baseline verification protocol}{16}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Paired nested enrollment protocol}{16}{section.3.7}%
+\contentsline {subsection}{\numberline {3.7.1}Nested enrollment}{16}{subsection.3.7.1}%
+\contentsline {subsection}{\numberline {3.7.2}Common impostor pairs}{16}{subsection.3.7.2}%
+\contentsline {subsection}{\numberline {3.7.3}Per-probe transition}{16}{subsection.3.7.3}%
+\contentsline {section}{\numberline {3.8}Variation-signature experiment}{17}{section.3.8}%
+\contentsline {subsection}{\numberline {3.8.1}Mục tiêu}{17}{subsection.3.8.1}%
+\contentsline {subsection}{\numberline {3.8.2}Development-only PCA whitening}{17}{subsection.3.8.2}%
+\contentsline {subsection}{\numberline {3.8.3}Hai tập ảnh rời nhau}{17}{subsection.3.8.3}%
+\contentsline {section}{\numberline {3.9}Second-order verification experiment}{17}{section.3.9}%
+\contentsline {subsection}{\numberline {3.9.1}Các phương pháp}{17}{subsection.3.9.1}%
+\contentsline {subsection}{\numberline {3.9.2}So sánh công bằng}{18}{subsection.3.9.2}%
+\contentsline {section}{\numberline {3.10}Robustness controls}{18}{section.3.10}%
+\contentsline {subsection}{\numberline {3.10.1}Lưới set size và PCA dimension}{18}{subsection.3.10.1}%
+\contentsline {subsection}{\numberline {3.10.2}Label shuffle}{18}{subsection.3.10.2}%
+\contentsline {subsection}{\numberline {3.10.3}Near-duplicate filter}{18}{subsection.3.10.3}%
+\contentsline {section}{\numberline {3.11}Set-to-set verification}{18}{section.3.11}%
+\contentsline {section}{\numberline {3.12}Kiểm định thống kê và tiêu chí diễn giải}{19}{section.3.12}%
+\contentsline {section}{\numberline {3.13}Môi trường thực nghiệm và khả năng tái lập}{19}{section.3.13}%
+\contentsline {chapter}{\numberline {4}KẾT QUẢ THỰC NGHIỆM VÀ THẢO LUẬN}{20}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Tổng quan kết quả}{20}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Cohort sau làm sạch và phân bố biến thiên}{20}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Biến thiên và độ khó false rejection}{21}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Tương quan ở các kích thước enrollment}{21}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Khác biệt giữa các nhóm biến thiên}{22}{subsection.4.3.2}%
+\contentsline {section}{\numberline {4.4}Hiệu quả của centroid enrollment}{23}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Kết quả tổng thể}{23}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}So sánh ghép cặp ở cấp probe}{24}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Lợi ích theo mức biến thiên}{26}{subsection.4.4.3}%
+\contentsline {subsection}{\numberline {4.4.4}Lựa chọn cấu hình thực tiễn}{27}{subsection.4.4.4}%
+\contentsline {section}{\numberline {4.5}Identity signal trong cấu trúc covariance}{28}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Bài toán nhận dạng chữ ký biến thiên}{28}{subsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.5.2}Độ bền theo kích thước tập và số chiều}{29}{subsection.4.5.2}%
+\contentsline {subsection}{\numberline {4.5.3}Negative controls và near-duplicate}{29}{subsection.4.5.3}%
+\contentsline {section}{\numberline {4.6}Covariance trong bài toán xác thực}{30}{section.4.6}%
+\contentsline {subsection}{\numberline {4.6.1}Second-order verification}{30}{subsection.4.6.1}%
+\contentsline {subsection}{\numberline {4.6.2}Set-to-set verification}{32}{subsection.4.6.2}%
+\contentsline {section}{\numberline {4.7}Thảo luận tích hợp}{32}{section.4.7}%
+\contentsline {subsection}{\numberline {4.7.1}Project I đã mô hình hóa biến thiên nội cá nhân đến mức nào?}{32}{subsection.4.7.1}%
+\contentsline {subsection}{\numberline {4.7.2}Trả lời câu hỏi nghiên cứu}{33}{subsection.4.7.2}%
+\contentsline {subsection}{\numberline {4.7.3}Ý nghĩa khoa học và thực tiễn}{33}{subsection.4.7.3}%
+\contentsline {subsection}{\numberline {4.7.4}Các mối đe dọa tới tính hợp lệ}{33}{subsection.4.7.4}%
+\contentsline {section}{\numberline {4.8}Kết luận chương}{34}{section.4.8}%
+\contentsline {chapter}{\numberline {5}KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}{35}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Kết luận}{35}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Các hạn chế}{36}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Hướng phát triển cho Project II}{36}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Hướng dài hạn}{37}{section.5.4}%
+\contentsline {chapter}{Tài liệu tham khảo}{38}{section*.26}%
+\contentsline {chapter}{\numberline {A}CẤU HÌNH THỰC NGHIỆM VÀ KHẢ NĂNG TÁI LẬP}{41}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Cấu trúc dữ liệu và nguyên tắc tái lập}{41}{section.A.1}%
+\contentsline {section}{\numberline {A.2}Thông số chính}{41}{section.A.2}%
+\contentsline {section}{\numberline {A.3}Kiểm tra tính hợp lệ của embedding}{42}{section.A.3}%
+\contentsline {section}{\numberline {A.4}Pseudocode cho paired nested enrollment}{42}{section.A.4}%
+\contentsline {section}{\numberline {A.5}Pseudocode cho variation signature}{42}{section.A.5}%
+\contentsline {section}{\numberline {A.6}Checklist chống leakage}{43}{section.A.6}%
+\contentsline {section}{\numberline {A.7}Hướng dẫn biên dịch báo cáo}{43}{section.A.7}%
+\contentsline {chapter}{\numberline {B}BẢNG VÀ HÌNH KẾT QUẢ BỔ SUNG}{44}{appendix.B}%
+\contentsline {section}{\numberline {B.1}Tóm tắt kết quả enrollment}{44}{section.B.1}%
+\contentsline {section}{\numberline {B.2}Tương quan variation--FRR}{44}{section.B.2}%
+\contentsline {section}{\numberline {B.3}False-rejection examples}{45}{section.B.3}%
+\contentsline {section}{\numberline {B.4}Baseline enrollment effect}{46}{section.B.4}%
+\contentsline {section}{\numberline {B.5}Tóm tắt second-order experiments}{47}{section.B.5}%
+\contentsline {section}{\numberline {B.6}Diễn giải đúng mức}{47}{section.B.6}%

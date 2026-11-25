@@ -1,0 +1,31 @@
+\babel@toc {english}{}\relax 
+\babel@toc {vietnamese}{}\relax 
+\babel@toc {english}{}\relax 
+\babel@toc {vietnamese}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Phân bố các chỉ số biến thiên sau khi loại 126 identity nghi nhiễu.}}{15}{figure.caption.7}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Phân bố \texttt {variation\_score}{} của 795 identity sau làm sạch.}}{20}{figure.caption.8}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Quan hệ giữa biến thiên nội cá nhân và FRR theo kích thước enrollment.}}{21}{figure.caption.9}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces So sánh tương quan của các thước đo biến thiên với FRR.}}{22}{figure.caption.10}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces FRR theo nhóm biến thiên và số ảnh enrollment.}}{22}{figure.caption.11}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces TAR tổng thể theo số ảnh enrollment tại FAR mục tiêu 0,1\%.}}{23}{figure.caption.13}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Phân bố mức giảm FRR theo identity khi tăng kích thước enrollment.}}{24}{figure.caption.14}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces Tỷ lệ probe bị từ chối ở cấu hình nhỏ và được cứu ở cấu hình lớn hơn.}}{24}{figure.caption.15}%
+\contentsline {figure}{\numberline {4.8}{\ignorespaces FRR của từng identity ở $K=1$ và $K=3$. Đường chéo biểu diễn không thay đổi.}}{25}{figure.caption.16}%
+\contentsline {figure}{\numberline {4.9}{\ignorespaces FRR trên paired protocol theo nhóm biến thiên.}}{26}{figure.caption.17}%
+\contentsline {figure}{\numberline {4.10}{\ignorespaces Ví dụ probe được cứu khi dùng centroid của ba ảnh enrollment.}}{27}{figure.caption.18}%
+\contentsline {figure}{\numberline {4.11}{\ignorespaces Khả năng ghép hai chữ ký covariance rời nhau của cùng identity.}}{28}{figure.caption.19}%
+\contentsline {figure}{\numberline {4.12}{\ignorespaces Độ bền của variation signature theo PCA dimension và số ảnh mỗi tập.}}{29}{figure.caption.21}%
+\contentsline {figure}{\numberline {4.13}{\ignorespaces So sánh signature thật với label-shuffle và near-duplicate controls.}}{29}{figure.caption.22}%
+\contentsline {figure}{\numberline {4.14}{\ignorespaces TAR của centroid, covariance-only và fusion trong second-order verification.}}{30}{figure.caption.23}%
+\contentsline {figure}{\numberline {4.15}{\ignorespaces Gain của personal covariance so với các baseline tương ứng.}}{31}{figure.caption.24}%
+\contentsline {figure}{\numberline {4.16}{\ignorespaces TAR set-to-set theo số ảnh enrollment $K$ và probe-set size $L$.}}{32}{figure.caption.25}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {B.1}{\ignorespaces Các ví dụ false rejection được lựa chọn để kiểm tra định tính.}}{45}{figure.caption.31}%
+\contentsline {figure}{\numberline {B.2}{\ignorespaces Hiệu ứng enrollment nhiều ảnh trong phân tích baseline ban đầu.}}{46}{figure.caption.32}%
+\contentsline {figure}{\numberline {B.3}{\ignorespaces Kết quả nhóm trên paired protocol, đưa lại để tiện đối chiếu.}}{46}{figure.caption.33}%

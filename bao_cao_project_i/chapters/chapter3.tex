@@ -1,0 +1,276 @@
+\chapter{DỮ LIỆU VÀ PHƯƠNG PHÁP NGHIÊN CỨU}
+\label{chap:method}
+
+\section{Tổng quan quy trình}
+
+Quy trình nghiên cứu gồm sáu giai đoạn liên tiếp:
+\begin{enumerate}[label=\arabic*)]
+  \item trích xuất và xác nhận tính hợp lệ của embedding ArcFace;
+  \item định lượng biến thiên, phát hiện identity nghi nhiễu và tạo cohort sạch;
+  \item đánh giá centroid enrollment trên split development/test;
+  \item xây dựng paired nested enrollment protocol để đo gain theo $K$;
+  \item mô hình hóa covariance và kiểm tra identity signal cùng verification utility;
+  \item thực hiện robustness controls và set-to-set experiment.
+\end{enumerate}
+
+Mỗi giai đoạn tạo CSV chi tiết, metadata JSON, log và hình. Random seed gốc là 42. Các repeat sử dụng seed
+ổn định được dẫn xuất từ repeat index và identity identifier, do đó có thể tái tạo cùng permutation mà
+không phụ thuộc thứ tự duyệt dictionary.
+
+\section{Dữ liệu CASIA-WebFace và embedding}
+
+CASIA-WebFace được thu thập từ web với khoảng 10 nghìn chủ thể và gần nửa triệu ảnh trong công bố gốc
+\cite{yi2014casia}. Đề tài sử dụng bản ảnh đã căn chỉnh về kích thước $112\times112$. Để đủ mẫu cho
+phân tích covariance và hai tập rời nhau, cohort ban đầu chỉ giữ identity có ít nhất 100 ảnh.
+
+Embedding được trích bằng ArcFace pretrained trong notebook Kaggle. Mỗi ảnh tạo một vector float32 512
+chiều và được chuẩn hóa L2. File pickle có schema:
+\begin{verbatim}
+{
+  identity: {
+    "image_names": [name_1, ..., name_n],
+    "embeddings":  ndarray[n, 512]
+  }
+}
+\end{verbatim}
+
+Loader kiểm tra các điều kiện: dictionary không rỗng; mỗi item có tên ảnh và embedding; số tên khớp số
+vector; embedding là ma trận 2D; mọi identity có ít nhất hai ảnh; số chiều đồng nhất; không có NaN/Inf;
+norm nằm trong $[0,999;1,001]$. File embedding cuối có 921 identity trước cleaning.
+
+\section{Phân tích chất lượng nhãn}
+
+\subsection{Động lực}
+
+Covariance đặc biệt nhạy với nhiễu nhãn. Nếu thư mục identity chứa ảnh người khác, dispersion tăng mạnh và
+có thể tạo ra ``variation signature'' giả. Vì vậy, làm sạch nhãn không chỉ là preprocessing mà là điều
+kiện để diễn giải moment bậc hai.
+
+\subsection{Heuristic sàng lọc}
+
+Với mỗi identity, đề tài tính cosine similarity của từng ảnh với centroid và của mọi genuine pair. Các
+flag chính gồm:
+\begin{itemize}
+  \item 5th percentile của centroid similarity quá thấp;
+  \item tỷ lệ genuine similarity dưới 0,1 cao;
+  \item variation score cao bất thường;
+  \item ảnh xa centroid nhất có similarity thấp;
+  \item tỷ lệ pair similarity lớn hơn 0,99 để phát hiện near-duplicate.
+\end{itemize}
+
+Các flag chỉ dùng ưu tiên curation, không được coi là ground truth. Contact sheet cho phép quan sát ảnh
+ngoại lai và ảnh đại diện. Kiểm tra trực tiếp nhiều thư mục xác nhận có ảnh thuộc người khác.
+
+\subsection{Quyết định loại identity}
+
+Tổng cộng 126 identity thuộc ba mức cảnh báo được loại: 7 critical, 35 high và 84 medium. Không xóa ảnh
+nguồn; quyết định được lưu trong \method{excluded\_identities.csv}. Cohort còn lại có 795 identity và
+159.272 ảnh. \Cref{tab:cohort} tóm tắt quá trình.
+
+\begin{table}[H]
+\centering
+\caption{Quá trình hình thành cohort chính.}
+\label{tab:cohort}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Thành phần} & \textbf{Số identity} & \textbf{Ghi chú} \\
+\midrule
+Cohort ban đầu & 921 & Mỗi identity có ít nhất 100 ảnh \\
+Critical bị loại & 7 & Rủi ro nhiễu nhãn rất cao \\
+High bị loại & 35 & Có bằng chứng ảnh người khác \\
+Medium bị loại & 84 & Người thực hiện quyết định loại \\
+Cohort \dataset & 795 & Dùng cho toàn bộ phân tích chính \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Identity split và chống rò rỉ dữ liệu}
+
+Các identity trong \dataset được chia thành 243 development và 552 test identity. Split theo identity,
+không theo ảnh, bảo đảm không có ảnh của cùng người xuất hiện ở hai phía. Development phục vụ:
+\begin{itemize}
+  \item fit PCA whitening trên pooled within-identity residual;
+  \item chuẩn hóa descriptor features và score components;
+  \item chọn shrinkage alpha và fusion weight;
+  \item xác định deployable threshold theo target FAR.
+\end{itemize}
+
+Test chỉ được dùng sau khi các thành phần trên đã cố định. Một bảng matched-test-FAR riêng được tạo để so
+discrimination ở cùng FAR, luôn được gắn nhãn diagnostic.
+
+\section{Định lượng biến thiên}
+
+Với identity $i$, đề tài tính mean thô $m_i$ và variation score theo \Cref{eq:variation-score}. Cosine của
+ảnh $x_{ij}$ với centroid chuẩn hóa $\mu_i$ là:
+\begin{equation}
+  c_{ij}=x_{ij}^\top\mu_i.
+\end{equation}
+Các thống kê gồm mean, standard deviation, minimum, median, quantile 1/5/95 phần trăm và tỷ lệ $c_{ij}$
+dưới 0; 0,1; 0,2. Với mọi genuine pair $(j,k)$, đề tài lưu phân bố $x_{ij}^\top x_{ik}$. Các tail metric
+giúp phân biệt một identity phân tán đồng đều với identity có một nhóm ảnh bất thường.
+
+Identity được chia low/medium/high variation theo quantile của variation score trong cohort. Nhóm này dùng
+cho phân tích hiệu năng, không phải nhãn sinh học. Trong toàn cohort, số identity low, medium, high lần
+lượt là 290, 254 và 251; trong test split, số lượng tương ứng là 209, 173 và 170.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{variation_distribution.png}
+  \caption{Phân bố các chỉ số biến thiên sau khi loại 126 identity nghi nhiễu.}
+  \label{fig:variation-distribution}
+\end{figure}
+
+\section{Baseline verification protocol}
+
+Ở baseline đầu tiên, với mỗi repeat và mỗi identity, ảnh được hoán vị ổn định. $K$ ảnh đầu tạo centroid
+enrollment; các ảnh sau đó là probe. Genuine score so probe với đúng template. Impostor pairs được lấy mẫu
+giữa probe và template identity khác. Các giá trị $K=1,3,5,10$ được đánh giá qua 5 repeat.
+
+Protocol này cho cái nhìn tổng quát nhưng số probe thay đổi theo $K$ nếu probe bắt đầu ngay sau enrollment.
+Do đó, nó chưa lý tưởng cho paired gain. Paired protocol ở mục tiếp theo giải quyết vấn đề bằng common
+probe pool.
+
+\section{Paired nested enrollment protocol}
+
+\subsection{Nested enrollment}
+
+Với mỗi identity và repeat, một permutation duy nhất được tạo. Enrollment pool gồm 10 vị trí đầu. Template
+$K=1$ dùng vị trí 1; $K=3$ dùng vị trí 1--3; $K=5$ dùng vị trí 1--5; $K=10$ dùng toàn bộ 1--10. Tất cả
+cấu hình dùng probe sau vị trí 10. Nhờ đó:
+\begin{equation}
+  E_1\subset E_3\subset E_5\subset E_{10},
+\end{equation}
+và probe set giống hệt giữa các $K$ trong một repeat.
+
+\subsection{Common impostor pairs}
+
+Impostor pair được sinh một lần trên cấu trúc common probes rồi tái sử dụng giữa các $K$. Nếu score thay
+đổi, nguyên nhân đến từ template thay đổi thay vì đổi cặp impostor. Development có 100.000 impostor pairs
+và test có 250.000 pairs trong mỗi repeat.
+
+\subsection{Per-probe transition}
+
+Với hai cấu hình $K_a<K_b$, mỗi probe được gán một trong bốn trạng thái:
+\begin{itemize}
+  \item accepted ở cả hai;
+  \item rejected ở cả hai;
+  \item rescued: rejected ở $K_a$, accepted ở $K_b$;
+  \item worsened: accepted ở $K_a$, rejected ở $K_b$.
+\end{itemize}
+Rescue rate được tính trên các probe bị từ chối ở cấu hình trước. Phân tích này trực quan hơn chênh lệch
+TAR vì cho biết bao nhiêu lỗi cụ thể được sửa.
+
+\section{Variation-signature experiment}
+
+\subsection{Mục tiêu}
+
+Thí nghiệm hỏi covariance của hai tập ảnh độc lập cùng identity có giống nhau hơn covariance của hai
+identity khác hay không. Mean của mỗi tập được loại trước khi tính covariance, nên descriptor không dùng
+vị trí centroid.
+
+\subsection{Development-only PCA whitening}
+
+Pooled residual từ 243 development identities được dùng fit PCA whitening. Thí nghiệm chính dùng 32
+chiều, giữ khoảng 18,56\% within-class variance; robustness experiment fit tối đa 64 chiều và xét các
+prefix 16/32/64.
+
+\subsection{Hai tập ảnh rời nhau}
+
+Mỗi test identity tạo hai set $A_i$ và $B_i$, mỗi set 25 ảnh và không giao nhau. Ba descriptor được xét:
+\begin{enumerate}[label=\arabic*)]
+  \item diagonal variance, 32 chiều;
+  \item sample covariance upper triangle, 528 chiều;
+  \item Ledoit--Wolf covariance upper triangle, 528 chiều.
+\end{enumerate}
+
+Mỗi feature dimension được standardize bằng mean/std của pooled development descriptors, sau đó toàn
+descriptor được L2-normalize. Similarity matrix $M=A B^\top$ có genuine score trên đường chéo. Metrics gồm
+AUC, EER, Rank-1, Rank-5 và mean reciprocal rank.
+
+\section{Second-order verification experiment}
+
+\subsection{Các phương pháp}
+
+Năm phương pháp được so sánh:
+\begin{enumerate}[label=\arabic*)]
+  \item \method{centroid\_cosine};
+  \item \method{global\_mahalanobis};
+  \item \method{personal\_shrinkage};
+  \item \method{centroid\_plus\_global};
+  \item \method{centroid\_plus\_personal}.
+\end{enumerate}
+
+Personal covariance được tính từ projected enrollment residual. Vì hạng nhỏ, model lưu eigen-directions
+và eigenvalues qua SVD. Shrinkage alpha thuộc lưới
+\[
+  \{0,10;\ 0,25;\ 0,50;\ 0,75;\ 0,90;\ 0,97;\ 1,00\},
+\]
+còn fusion weight thuộc lưới $\{0;\ 0,05;\ 0,10;\ 0,25;\ 0,50;\ 1;\ 2\}$.
+Cặp hyperparameter tối đa development TAR tại FAR 0,001 được chọn.
+
+\subsection{So sánh công bằng}
+
+Mọi phương pháp dùng cùng genuine probes và impostor pairs. Score component được chuẩn hóa từ development
+impostor distribution. Báo cáo gồm AUC/EER độc lập threshold, operating point development và matched-FAR
+diagnostic. Paired FRR gain được bootstrap theo identity và phân tích theo variation group.
+
+\section{Robustness controls}
+
+\subsection{Lưới set size và PCA dimension}
+
+Sample covariance và Ledoit--Wolf được đánh giá trên $5\times3$ cấu hình set size
+$\{5,10,15,25,50\}$ và PCA dimension $\{16,32,64\}$. Mỗi cấu hình chạy 5 repeat. Lưới này kiểm tra tín
+hiệu tăng theo số mẫu và số hướng variation hay chỉ xuất hiện ở một lựa chọn tham số.
+
+\subsection{Label shuffle}
+
+Ở cấu hình tham chiếu PCA 32, set 25, hàng của descriptor $B$ được hoán vị không có fixed point. Pipeline
+vẫn coi đường chéo là genuine, nên identity relation đã bị phá. Tổng cộng 100 shuffled runs được đánh giá.
+AUC kỳ vọng trở về gần 0,5; Rank-1 phải sụp về mức ngẫu nhiên hoặc thấp hơn vì true match trở thành một
+off-diagonal competitor mạnh.
+
+\subsection{Near-duplicate filter}
+
+Trong từng identity, greedy filter duyệt ảnh và chỉ giữ một embedding nếu cosine với mọi ảnh đã giữ nhỏ
+hơn 0,99. Tín hiệu covariance được tính lại trên cùng cohort identity, gồm unfiltered và filtered. Nếu AUC
+giảm mạnh sau lọc, kết quả có thể bị chi phối bởi ảnh lặp. Nếu gần như không đổi, near-duplicate không phải
+giải thích chính.
+
+\section{Set-to-set verification}
+
+Enrollment sử dụng $K\in\{3,5,10,25\}$. Sau pool enrollment tối đa 25 ảnh, mỗi identity có ba probe
+block rời nhau, mỗi block rộng 25 vị trí. Probe set $L\in\{1,3,5,10,25\}$ dùng prefix của từng block.
+Thiết kế này giữ ba probe observations trên mỗi identity cho mọi $L$ và bảo đảm nested probe sets.
+
+Các phương pháp gồm centroid-to-centroid, sample-covariance similarity, Ledoit--Wolf similarity và hai
+fusion tương ứng. Với $L=1$, covariance không xác định vì một ảnh không có within-set variance; chỉ
+centroid được báo cáo. Covariance descriptor được standardize bằng development enrollment/probe
+descriptors. Fusion weight được chọn tại FAR 0,001. Mọi phương pháp chia sẻ impostor pairs.
+
+\section{Kiểm định thống kê và tiêu chí diễn giải}
+
+Paired gain được tính ở cấp identity:
+\begin{equation}
+  \Delta_i=\mathrm{FRR}_{i,\mathrm{baseline}}-\mathrm{FRR}_{i,\mathrm{candidate}}.
+\end{equation}
+Gain dương nghĩa candidate tốt hơn. Bootstrap 2.000 lần theo identity tạo CI 95\%. Wilcoxon signed-rank
+một phía kiểm tra $\Delta_i>0$. Benjamini--Hochberg điều chỉnh p-value trong từng family threshold/FAR.
+
+Một phương pháp chỉ được coi là có utility khi thỏa đồng thời:
+\begin{itemize}
+  \item gain xuất hiện tại cùng FAR hoặc dưới development threshold không bị FAR drift bất lợi;
+  \item effect size có ý nghĩa thực tiễn, không chỉ p-value nhỏ;
+  \item CI ổn định qua identity và repeat;
+  \item gain không chỉ đến từ một nhóm hẹp hoặc một cấu hình tham số duy nhất.
+\end{itemize}
+
+\section{Môi trường thực nghiệm và khả năng tái lập}
+
+Phân tích chạy bằng Python với NumPy, pandas, SciPy, scikit-learn và Matplotlib. Embedding lưu float32 để
+giảm RAM; các phép covariance/eigendecomposition quan trọng dùng float64 khi cần ổn định số. Metadata ghi
+phiên bản phần mềm, hệ điều hành, đường dẫn input, SHA-256 của file embedding, cấu hình CLI, thời gian chạy
+và transform metadata. Mỗi pipeline có log riêng và không ghi đè dữ liệu nguồn.
+
+GPU chỉ cần ở bước trích xuất embedding trên Kaggle. Các phân tích thống kê sau đó chạy CPU. Robustness và
+set-to-set pipeline đầy đủ hoàn thành trong khoảng 11,85 phút trên máy thực nghiệm hiện tại.
+

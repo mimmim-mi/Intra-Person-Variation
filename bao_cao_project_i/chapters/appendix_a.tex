@@ -1,0 +1,122 @@
+\chapter{CẤU HÌNH THỰC NGHIỆM VÀ KHẢ NĂNG TÁI LẬP}
+\label{app:reproducibility}
+
+\section{Cấu trúc dữ liệu và nguyên tắc tái lập}
+
+Artifact trung tâm là file pickle chứa embedding L2-normalized theo identity. Mỗi pipeline đọc file này ở chế
+độ không ghi đè và tạo thư mục kết quả riêng. Mỗi thư mục gồm CSV cấp identity hoặc cấp run, metadata JSON,
+log và hình. Identity split, random seed, threshold source và tham số command-line đều được ghi lại.
+
+Các nguyên tắc tái lập được áp dụng:
+\begin{itemize}
+  \item split theo identity, không theo ảnh;
+  \item random seed gốc bằng 42 và seed con xác định;
+  \item development split dùng cho lựa chọn, test split chỉ dùng báo cáo;
+  \item paired comparison dùng chung probe và impostor pairs;
+  \item mọi loại trừ identity được lưu trong manifest;
+  \item không thay đổi ảnh hoặc embedding nguồn trong pipeline phân tích.
+\end{itemize}
+
+\section{Thông số chính}
+
+\begin{longtable}{L{0.34\textwidth}L{0.56\textwidth}}
+\caption{Cấu hình thực nghiệm chính.}\label{tab:config-main}\\
+\toprule
+\textbf{Thành phần} & \textbf{Giá trị} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Thành phần} & \textbf{Giá trị} \\
+\midrule
+\endhead
+Backbone & ArcFace pretrained, embedding 512 chiều, L2-normalized \\
+Dataset & CASIA-WebFace aligned $112\times112$ \\
+Cohort ban đầu & 921 identity, mỗi identity ít nhất 100 ảnh \\
+Cohort chính & 795 identity sau khi loại 126 identity nghi nhiễu \\
+Identity split & 243 development, 552 test \\
+Target FAR & 0,1\% \\
+Enrollment sizes & $K\in\{1,3,5,10\}$ cho phân tích chính \\
+Second-order set sizes & Lưới nhiều $K,L$, bao gồm cấu hình 25/25 \\
+PCA & Fit trên development residual; robustness theo số chiều \\
+Covariance & Sample covariance và Ledoit--Wolf shrinkage \\
+Bootstrap & Ghép cặp ở cấp identity khi ước lượng CI \\
+Random seed & 42 \\
+Hardware & GPU chỉ dùng khi trích embedding; phân tích chạy CPU \\
+\bottomrule
+\end{longtable}
+
+\section{Kiểm tra tính hợp lệ của embedding}
+
+Trước phân tích, loader xác nhận: schema đúng; số tên ảnh bằng số vector; embedding có hai chiều và số chiều
+đồng nhất; không có NaN/Inf; mỗi identity đủ ảnh; norm mỗi vector gần một. Sau khi lọc identity, các kiểm tra
+được lặp lại để bảo đảm manifest không tạo identity rỗng hoặc sai mapping.
+
+\section{Pseudocode cho paired nested enrollment}
+
+\begin{verbatim}
+for repeat in repeats:
+    for identity in test_identities:
+        perm = fixed_permutation(images, identity, repeat)
+        enrollment_10 = perm[:10]
+        probes = perm[10:]
+        for K in [1, 3, 5, 10]:
+            template = normalize(mean(enrollment_10[:K]))
+            genuine_scores[K] = cosine(template, probes)
+    impostor_pairs = build_common_pairs(test_identities, repeat)
+    threshold[K] = choose_on_development(target_far=0.001)
+    evaluate_same_probes_and_pairs_for_every_K()
+\end{verbatim}
+
+Nested prefix bảo đảm template $K=3$ chứa ảnh của $K=1$, template $K=5$ chứa ảnh của $K=3$, v.v. Thiết kế
+này giảm nhiễu do chọn ảnh khác nhau và cho phép đếm trực tiếp transition của từng probe.
+
+\section{Pseudocode cho variation signature}
+
+\begin{verbatim}
+fit PCA-whitening on development residuals only
+for identity in test_identities:
+    sample two disjoint image sets A and B
+    ZA = whiten(embedding(A) - centroid(A))
+    ZB = whiten(embedding(B) - centroid(B))
+    CA = covariance(ZA)
+    CB = covariance(ZB)
+    signature_A = vectorize(CA)
+    signature_B = vectorize(CB)
+matched_score = similarity(signature_A[i], signature_B[i])
+mismatched_score = similarity(signature_A[i], signature_B[j])
+compute ROC-AUC, rank-1 and rank-5
+\end{verbatim}
+
+\section{Checklist chống leakage}
+
+\begin{table}[H]
+\centering
+\caption{Checklist chống rò rỉ dữ liệu.}
+\begin{tabularx}{\textwidth}{Y C{2.2cm}}
+\toprule
+\textbf{Kiểm tra} & \textbf{Trạng thái} \\
+\midrule
+Identity development và test rời nhau & Đạt \\
+PCA/whitening không fit trên test & Đạt \\
+Threshold không chọn trên test & Đạt \\
+Fusion weight không chọn trên test & Đạt \\
+Hai tập signature của cùng identity không trùng ảnh & Đạt \\
+Common probe và impostor pairs giữa các $K$ & Đạt \\
+Label-shuffle control gần random & Đạt \\
+Near-duplicate control không làm thay đổi kết luận & Đạt \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Hướng dẫn biên dịch báo cáo}
+
+Báo cáo dùng XeLaTeX và Biber. Từ thư mục \method{bao\_cao\_project\_i}, chạy lần lượt:
+\begin{verbatim}
+xelatex main.tex
+biber main
+xelatex main.tex
+xelatex main.tex
+\end{verbatim}
+Font chính là Times New Roman. Các hình được lưu trong thư mục \method{figures}; tài liệu tham khảo nằm trong
+\method{references.bib}. Quá trình biên dịch không cần GPU.
+
