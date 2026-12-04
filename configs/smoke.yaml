@@ -19,3 +19,27 @@ batch_size: 8
 lr: 0.001
 weight_decay: 0.0001
 patience: 2
+
+# Dedicated ITO fixture profile. Top-level keys serve legacy M2-Learned.
+ito:
+  extends: base.yaml
+  profile: smoke
+  threads: 2
+  evaluation_interval: 2
+  checkpoint_interval: 1
+  monitor_interval: 1
+  adapter_cache_rows: 256
+  sampler:
+    a_sizes: [5]
+    b_sizes: [3]
+  phases:
+    "1":
+      iterations: 2
+      a: {warmup: 1}
+    "2a":
+      iterations: 2
+      b: {warmup: 1}
+    "2b":
+      iterations: 2
+      a: {warmup: 1}
+      b: {warmup: 1}

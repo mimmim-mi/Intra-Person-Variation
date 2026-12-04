@@ -1,3 +1,4 @@
+# Legacy M2-Learned. ITO-Net entry points use base.yaml, pilot.yaml or the smoke section.
 data: data/embeddings.npz
 protocol: results/protocol.json
 output: checkpoints/model2

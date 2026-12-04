@@ -1,0 +1,5 @@
+﻿extends: base.yaml
+profile: smoke
+threads: 4
+validation:
+  fixture_genuine: 2

@@ -1,0 +1,315 @@
+"""T10 statistical audit. All fitted transforms use the authorized train identities."""
+import csv
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from threadpoolctl import threadpool_limits
+
+from run_ito_residual import authorized_data, build_protocol, fingerprint, publish
+from model2.data.sampler import distinct_rows
+from model2.eval.bootstrap import auc_difference, paired_interval
+from model2.eval.protocols import apply_threshold, validation_far_threshold, validate_protocol
+from model2.train.validation import _metrics
+
+ROOT = Path("results/variation_signal")
+CI = dict(replicates=500, seed=42)
+
+
+def unit(x):
+    return x / np.linalg.norm(x, axis=-1, keepdims=True).clip(1e-12)
+
+
+def features(x, rows, basis, prior, bandwidth, donor=None, shrink=.5):
+    a, b = (x[np.array([r[key] for r in rows])] for key in ("a", "b"))
+    ac, bc = a.mean(1), b.mean(1)
+    cosine = (unit(ac)*unit(bc)).sum(-1)
+    if donor is not None:
+        a = x[donor]
+    da, db = a-a.mean(1, keepdims=True), b-bc[:, None]
+    va, vb = ((d*d).sum((1, 2))/max(1, d.shape[1]-1) for d in (da, db))
+
+    def evidence(v):
+        ds = ((v[:, :, None]-v[:, None, :])**2).sum(-1)
+        return (1/np.exp(-ds/(2*bandwidth**2)).sum(-1)).sum(-1)
+
+    ea, eb = evidence(a), evidence(b)
+    def factor(v):
+        return ((v @ basis)/prior) / np.sqrt(max(1, v.shape[1]-1))
+    za, zb = factor(da), factor(db)
+    ca, cb = za.swapaxes(1, 2)@za, zb.swapaxes(1, 2)@zb
+    d = ca.shape[-1]
+    eye = np.eye(d)
+    ca, cb = (eye*shrink + (1-shrink)*c/(np.trace(c, axis1=1, axis2=2)[:, None, None]/d+1e-6)
+              for c in (ca, cb))
+    cov = -((ca-cb)**2).mean((1, 2))
+
+    def project(u, v):
+        rank = min(3, u.shape[1]-1)
+        if rank == 0 or v.shape[1] == 1:
+            return np.zeros(len(u)), np.zeros((len(u), u.shape[2], 0)), np.zeros((len(u), 0))
+        _, eig, basis = np.linalg.svd(u, full_matrices=False)
+        space = basis[:, :rank].swapaxes(1, 2)
+        explained = ((v @ space)**2).sum((1, 2))/((v*v).sum((1, 2))+1e-12)
+        return explained, space, eig[:, :rank]**2
+
+    # Estimate principal directions in the original 512-dimensional residual space.
+    pa, sa, speca = project(da, db)
+    pb, sb, specb = project(db, da)
+    sim = ((sa.swapaxes(1, 2)@sb)**2).sum((1, 2))/max(1, min(sa.shape[-1], sb.shape[-1]))
+    na, nb = a.shape[1], b.shape[1]
+    n = len(rows)
+    return np.column_stack((cosine, cosine**2, np.full(n, na), np.full(n, nb), va, vb, ea, eb,
+                            va-vb, ea-eb, cosine*va, cosine*vb, cov, (pa+pb)/2, sim)), speca
+
+
+def grouped(rows):
+    groups = {}
+    for i, r in enumerate(rows):
+        groups.setdefault((len(r["a"]), len(r["b"])), []).append(i)
+    return groups
+
+
+def matrix(x, rows, transforms, donors=None):
+    out = np.empty((len(rows), 15))
+    for indices in grouped(rows).values():
+        for start in range(0, len(indices), 128):
+            ix = indices[start:start+128]
+            out[ix], _ = features(x, [rows[i] for i in ix], *transforms,
+                                  donor=np.array([donors[i] for i in ix]) if donors is not None else None)
+    return out
+
+
+def fit_transforms(cache, pools, identities):
+    rng = np.random.default_rng(42)
+    groups = [cache.embeddings[rng.choice(pools[key], min(len(pools[key]), 64), replace=False)]
+              for key in sorted(identities)]
+    residuals = np.concatenate([g-g.mean(0) for g in groups])
+    cov = residuals.T @ residuals/(len(residuals)-len(groups))
+    eigen, vec = np.linalg.eigh(cov)
+    eig = eigen[-32:][::-1]
+    distance = np.concatenate([np.linalg.norm(g[1:]-g[:-1], axis=-1) for g in groups])
+    return (vec[:, -32:][:, ::-1].copy(), np.sqrt(.8*eig+.2*np.mean(eig)), float(np.quantile(distance, .1))), eigen[::-1]
+
+
+def structure(cache, pools, ids, transforms, na, nb):
+    rng = np.random.default_rng(42)
+    ids = sorted(k for k in ids if len(pools[k]) >= na+nb)
+    x = cache.embeddings
+    centers = unit(np.array([x[pools[k]].mean(0) for k in ids]))
+    ranks = np.argsort(-(centers@centers.T), axis=1)
+    samples, closest = [], []
+    for i, key in enumerate(ids):
+        for _ in range(16):
+            rows = rng.choice(pools[key], na+nb, replace=False)
+            candidates = [ids[j] for j in ranks[i] if j != i][:16]
+            probe = rows[na:]
+            allowed = [np.asarray(pools[k]) for k in candidates]
+            allowed = [v[~np.isin(cache.duplicate_groups[v], cache.duplicate_groups[probe])] for v in allowed]
+            negs = [rng.choice(v, na, replace=False) for v in allowed if len(v) >= na for _ in range(3)]
+            if not negs:
+                continue
+            a = x[rows[:na]]
+            b = x[probe]
+            donor = x[negs]
+            target_cos = float(unit(a.mean(0)) @ unit(b.mean(0)))
+            donor_cos = unit(donor.mean(1)) @ unit(b.mean(0))
+            target_var = np.sum((a-a.mean(0))**2)/(na-1)
+            donor_var = ((donor-donor.mean(1, keepdims=True))**2).sum((1,2))/(na-1)
+            cos_gap = np.abs(donor_cos-target_cos)
+            var_gap = np.abs(np.log((donor_var+1e-8)/(target_var+1e-8)))
+            choice = int(np.argmin((cos_gap/.05)**2+(var_gap/.25)**2))
+            candidate = (key, dict(a=rows[:na], b=probe), dict(a=negs[choice], b=probe))
+            closest.append(candidate)
+            if cos_gap[choice] <= .05 and var_gap[choice] <= .25:
+                samples.append(candidate)
+    result = dict(eligible_identities=len(ids), attempts=len(ids)*16, matched=len(samples))
+    if not closest:
+        return result
+    result["support"] = "caliper_matched" if samples else "closest_only_unmatched_cosine"
+    cluster, pos, neg = zip(*(samples if samples else closest))
+    p, n = matrix(x, pos, transforms), matrix(x, neg, transforms)
+    result["analyzed_identities"] = len(set(cluster))
+    result["analyzed_pairs"] = len(cluster)
+    # Center and rescale donor residuals to the genuine gallery centroid and variance.
+    # This counterfactual controls both exactly. Compatibility features below are
+    # invariant to those translations and positive scales by construction.
+    r = [x[np.asarray([row["a"] for row in subset])] for subset in (pos,neg)]
+    base, donor = [v-v.mean(1,keepdims=True) for v in r]
+    scale = np.linalg.norm(base,axis=(1,2))/np.linalg.norm(donor,axis=(1,2)).clip(1e-12)
+    translated = r[0].mean(1,keepdims=True)+scale[:,None,None]*donor
+    result["recenter_rescale_max_error"] = dict(
+        centroid=float(np.max(np.linalg.norm(translated.mean(1)-r[0].mean(1),axis=-1))),
+        dispersion=float(np.max(np.abs(np.linalg.norm(translated-translated.mean(1,keepdims=True),axis=(1,2))
+                                       -np.linalg.norm(base,axis=(1,2))))))
+    result["balance"] = {key: float(np.abs(p[:, i]-n[:, i]).mean())
+                         for key, i in (("cosine",0),("dispersion",4),("effective_evidence",6))}
+    result["features"] = {}
+    for key, i in (("covariance",12),("explained_energy",13),("subspace_similarity",14)):
+        delta = p[:, i]-n[:, i]
+        result["features"][key] = dict(
+            means=[float(p[:, i].mean()),float(n[:, i].mean())],
+            paired_dz=float(delta.mean()/delta.std(ddof=1)) if len(delta)>1 and delta.std()>0 else None,
+            paired_ci=paired_interval(cluster, lambda w: np.average(delta, weights=w), **CI),
+            auc=float(roc_auc_score(np.r_[np.ones(len(p)),np.zeros(len(n))], np.r_[p[:, i],n[:, i]])))
+    result["cross_reconstruction_fraction"] = [float(1-p[:, 13].mean()), float(1-n[:, 13].mean())]
+    spectra = np.concatenate([features(x, pos[i:i+64], *transforms)[1] for i in range(0,len(pos),64)])
+    result["top3_eigenvalues"] = np.median(spectra/(na-1), axis=0).tolist()
+    return result
+
+
+def trial_report(train, val, y, yt, rows, cache, swapped):
+    train_threshold = validation_far_threshold(train[:,0], yt, split="validation")
+    width = .05  # locked before computing any validation metrics
+    region = np.abs(val[:,0]-train_threshold) <= width
+    sizes = np.array([(len(r["a"]),len(r["b"])) for r in rows])
+    kinds = np.array([r["kind"] for r in rows])
+    clusters = np.array([cache.identity_ids[r["b"][0]] for r in rows])
+    blocks = dict(V1=list(range(12)), V2=list(range(13)), V3=list(range(12))+[13,14], V4=list(range(15)))
+    scores, train_scores, picked, models = {"B0":val[:,0]}, {"B0":train[:,0]}, {}, {}
+    for key, cols in blocks.items():
+        variants = []
+        for penalty in (.01,.1,1.):
+            model = make_pipeline(StandardScaler(),LogisticRegression(C=penalty,max_iter=1000))
+            model.fit(train[:,cols],yt)
+            score = model.decision_function(val[:,cols])
+            m = _metrics(y,score)
+            variants.append((m["operating"]["0.001"]["tar"],m["roc_auc"],-penalty,score,model))
+        _, _, penalty, scores[key], models[key] = max(variants, key=lambda t:t[:3])
+        picked[key] = -penalty
+        train_scores[key] = models[key].decision_function(train[:,cols])
+    # Replace variation compatibility only. Preserve B0, dispersion, size and evidence exactly.
+    counter = val.copy()
+    counter[:,12:] = swapped[:,12:]
+    scores["V4-swap"] = models["V4"].decision_function(counter)
+    train_scores["V4-swap"] = train_scores["V4"]
+    from sklearn.linear_model import Ridge
+    controlled = {}
+    for name, col in (("covariance",12),("cross_reconstruction",13),("subspace",14)):
+        reg=make_pipeline(StandardScaler(),Ridge(alpha=10.))
+        reg.fit(train[:,:12],train[:,col])
+        residual=val[:,col]-reg.predict(val[:,:12])
+        controlled[name]={}
+        for stratum, keep in (("overall",np.ones(len(y),bool)),("near",region),
+                              ("both_multishot",(sizes[:,0]>=2)&(sizes[:,1]>=2))):
+            if len(np.unique(y[keep]))==2:
+                yy=y[keep]
+                vv=residual[keep]
+                def contrast(w):
+                    positive=yy==1
+                    return (np.average(vv[positive],weights=w[positive])-np.average(vv[~positive],weights=w[~positive])
+                            if w[positive].sum() and w[~positive].sum() else np.nan)
+                controlled[name][stratum]=dict(auc=float(roc_auc_score(yy,vv)),
+                    gap=paired_interval(clusters[keep],contrast,**CI), trials=int(keep.sum()))
+    result = dict(conditional_features=controlled,train_b0_threshold=train_threshold, width=width, selected_C=picked, systems={}, paired={})
+    overall = {key:_metrics(y,s) for key,s in scores.items()}
+    positive = y==1
+    regions = dict(overall=np.ones(len(y),bool), hard=(kinds!="random"), near=region,
+                   low_enrollment=(sizes[:,0]<=3), enrollment_3to5=(sizes[:,0]>=3)&(sizes[:,1]>=2))
+    for key, mask in regions.items():
+        if len(np.unique(y[mask]))<2:
+            continue
+        result["systems"][key] = {}
+        for model, score in scores.items():
+            stat = _metrics(y[mask],score[mask])
+            accept = apply_threshold(score, overall[model]["operating"]["0.001"]["threshold"])
+            frozen = apply_threshold(score,validation_far_threshold(train_scores[model],yt,split="validation"))
+            stat.update(pooled_threshold_tar=float(accept[mask&positive].mean()),
+                        pooled_threshold_far=float(accept[mask&~positive].mean()),
+                        train_threshold_tar=float(frozen[mask&positive].mean()),
+                        train_threshold_far=float(frozen[mask&~positive].mean()))
+            result["systems"][key][model] = stat
+        result["paired"][key] = {}
+        for a,b in (("V1","B0"),("V2","V1"),("V3","V1"),("V4","B0"),("V4","V1"),("V4","V4-swap")):
+            p1,p0 = (apply_threshold(scores[m],overall[m]["operating"]["0.001"]["threshold"]) for m in (a,b))
+            delta = p1.astype(int)-p0
+            pos=positive[mask]
+            diff=delta[mask]
+            tar=lambda w: np.average(diff[pos],weights=w[pos]) if w[pos].sum() else np.nan
+            result["paired"][key][f"{a}-{b}"] = dict(
+                auc=paired_interval(clusters[mask],auc_difference(y[mask],scores[a][mask],scores[b][mask]),**CI),
+                tar=paired_interval(clusters[mask],tar,**CI),
+                flips=[int((mask & (positive==label) & (delta==direction)).sum())
+                       for label,direction in ((1,1),(1,-1),(0,-1),(0,1))])
+    return result
+
+
+def main():
+    torch.set_num_threads(6)
+    ROOT.mkdir(parents=True, exist_ok=True)
+    data = authorized_data("data/ito/embeddings.npz","data/ito/training_manifest.json")
+    cache = data.cache
+    pools = {k:v for k,v in distinct_rows(cache).items() if k in set(data.split["train"]+data.split["validation"])}
+    transform, eigen = fit_transforms(cache,pools,data.split["train"])
+    train_manifest = build_protocol(cache,data.split["train"],split="validation",protocol="ito",
+                                    genuine_per_cell=300,impostors_per_genuine=10,seed=42)
+    manifests = {m["protocol"]:m for m in data.validation}
+    for m in manifests.values():
+        validate_protocol(cache,m,data.split["validation"],split="validation")
+    output = dict(train_fingerprint=train_manifest["fingerprint"],train_pca_spectrum=eigen.tolist(),
+                  evidence_bandwidth=transform[-1], structure={}, protocols={})
+    for a,b in ((16,16),(8,8),(5,5),(3,3)):
+        for split in ("train","validation"):
+            key=f"{split}-{a}x{b}"
+            output["structure"][key]=structure(cache,pools,data.split[split],transform,a,b)
+            print(key,output["structure"][key]["matched"],flush=True)
+        publish(ROOT/"structure.json",output)
+    for name,manifest in manifests.items():
+        if name=="ito":
+            source=train_manifest
+        else:
+            source=build_protocol(cache,data.split["train"],split="validation",protocol=name,
+                                  genuine_per_cell=1200,impostors_per_genuine=10,seed=42)
+        tr,va=source["trials"],manifest["trials"]
+        train,val=(matrix(cache.embeddings,r,transform) for r in (tr,va))
+        # Pick a different-identity gallery from the existing hard trials with identical probe/size.
+        rng=np.random.default_rng(42)
+        gallery_groups={}
+        for i,r in enumerate(va):
+            if r["kind"]=="hard":
+                gallery_groups.setdefault((tuple(r["b"]),len(r["a"])),[]).append(i)
+        donors=[]
+        available=0
+        matched_gaps=[]
+        for i,r in enumerate(va):
+            owner=cache.identity_ids[r["a"][0]]
+            candidates=[j for j in gallery_groups.get((tuple(r["b"]),len(r["a"])),())
+                        if cache.identity_ids[va[j]["a"][0]]!=owner]
+            if candidates:
+                distance=(np.abs(val[candidates,0]-val[i,0])/.05
+                          +np.abs(val[candidates,4]-val[i,4])/.1+np.abs(val[candidates,6]-val[i,6]))
+                j=candidates[int(np.argmin(distance))]
+                gap=np.abs(val[j,[0,4,6]]-val[i,[0,4,6]])
+                if gap[0]<=.05 and gap[1]<=.15 and gap[2]<=.75:
+                    available+=1
+                    matched_gaps.append(gap)
+                else:
+                    j=i
+            else:
+                j=i
+            donors.append(va[j]["a"])
+        swapped=matrix(cache.embeddings,va,transform,donors)
+        output["protocols"][name]=trial_report(train,val,np.array([r["label"] for r in va]),
+                                               np.array([r["label"] for r in tr]),va,cache,swapped)
+        output["protocols"][name].update(fingerprint=manifest["fingerprint"], swap_eligible=available, trials=len(va),
+            swap_mean_gaps=np.mean(matched_gaps,axis=0).tolist() if matched_gaps else None)
+        publish(ROOT/"metrics.json",output)
+        print(name,"complete",flush=True)
+    with (ROOT/"metrics.csv").open("w",newline="") as stream:
+        writer=csv.writer(stream)
+        writer.writerow(("protocol","group","system","auc","eer","tar_pooled","far_pooled","tar_train_threshold","far_train_threshold"))
+        for protocol,result in output["protocols"].items():
+            for group,systems in result["systems"].items():
+                for system,r in systems.items():
+                    writer.writerow((protocol,group,system,*(r[k] for k in ("roc_auc","eer","pooled_threshold_tar",
+                                      "pooled_threshold_far","train_threshold_tar","train_threshold_far"))))
+
+
+if __name__=="__main__":
+    with threadpool_limits(limits=1,user_api="blas"):
+        main()

@@ -1,0 +1,29 @@
+﻿profile: official
+seed: 42
+threads: 6
+max_seconds: 0
+evaluation_interval: 1750
+eer_patience: 4
+checkpoint_interval: 250
+archive_interval: 1000
+archive_seconds: 600
+monitor_interval: 250
+adapter_cache_rows: 4096
+sampler:
+  identities_per_batch: 32
+  images_per_identity: 8
+validation:
+  batch_size: 64
+  fixture_genuine: 1
+  light_interval: 100
+phases:
+  "1":
+    iterations: 70000
+    a: {peak: 0.001, minimum: 0.00001, warmup: 3500, weight_decay: 0.05, clip: 5}
+  "2a":
+    iterations: 52500
+    b: {peak: 0.0003, minimum: 0.00003, warmup: 500, weight_decay: 0.01, clip: 1}
+  "2b":
+    iterations: 10500
+    a: {peak: 0.0001, minimum: 0.00001, warmup: 1750, weight_decay: 0.05, clip: 5}
+    b: {peak: 0.0001, minimum: 0.00001, warmup: 500, weight_decay: 0.01, clip: 1}

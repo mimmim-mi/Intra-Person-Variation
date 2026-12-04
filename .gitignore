@@ -3,11 +3,16 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 data/
+!src/model2/data/
 datasets/
 checkpoints/
 results/
 *.npz
+*.pkl
 *.npy
 *.pt
 *.pth
 *.egg-info/
+.ipynb_checkpoints/
+.jupyter/
+.ipython/

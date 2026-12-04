@@ -1,0 +1,20 @@
+﻿seed: 42
+pkl: casia_webface_arcface_embeddings.pkl
+raw_split: results/model1_artifacts/ket_qua_bien_thien_noi_ca_nhan/identity_split.csv
+raw_split_sha256: ac6d905ca39efca6c1c587832946ed10c37095d011738984ca07c69039aa4c1b
+cleaned_split: results/model1_artifacts/ket_qua_cleaned_795/identity_split_cleaned.csv
+cleaned_split_sha256: 27facaf34c2580f5f9d9345afa4326a51e820b40dc2ed32063d50efb23deabb4
+split_manifest: results/dataset/split_manifest.json
+cache: data/ito/embeddings.npz
+training_manifest: data/ito/training_manifest.json
+validation:
+  ito: {full: 2000, light: 200, impostors_per_genuine: 10}
+  model1: {full: 2000, light: 200, impostors_per_genuine: 10}
+comparison:
+  test_locked: true
+  protocols: [ito, model1]
+  genuine_per_cell: 2000
+  impostors_per_genuine: 10
+  duplicate_policy: first_exact_vector_representative
+  threshold: validation_per_system
+  paired_bootstrap: {unit: probe_identity, replicates: 2000, seed: 42}

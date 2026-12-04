@@ -1,4 +1,64 @@
-# Intra-Person Variation — M2-Learned
+# Project III — ITO-Net v2.3
+
+Model 2 của Project III dùng ITO-Net v2.3 cho xác minh danh tính từ các tập
+embedding ArcFace có sẵn. Model 1 được dùng để đối chiếu giao thức. Trạng thái
+quyền dữ liệu và các gate được ghi trong các tài liệu của dự án.
+
+- [Hợp đồng kiến trúc](docs/ITO_V23_ARCHITECTURE_CONTRACT.md)
+- [Quyền sử dụng embedding](docs/data_rights.md)
+- [Notebook smoke ITO-Net](notebooks/00_ito_smoke.ipynb) · [Hướng dẫn chạy](notebooks/README.md)
+
+## Cài đặt và chạy trên Windows CPU
+
+Dùng Python 3.11. Nếu workspace đã có `.venv`, dùng interpreter của môi trường đó.
+
+```powershell
+$python311 = Join-Path $env:LOCALAPPDATA 'Programs/Python/Python311/python.exe'
+& $python311 -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+& .\.venv\Scripts\python.exe -m pip install --no-build-isolation --no-deps -e .
+```
+
+The ITO trainer is available from the repository root. Each new run needs a
+fresh output directory. The smoke profile uses an internal fixture and runs
+all three phases.
+
+```powershell
+$env:PYTHONPATH = 'src'
+$itoRun = Join-Path 'checkpoints' ('ito-smoke-' + [guid]::NewGuid().ToString('N'))
+& .\.venv\Scripts\python.exe -m model2.train smoke --config configs/smoke.yaml --output $itoRun --max-iterations 1
+& .\.venv\Scripts\python.exe -m model2.train smoke --config configs/smoke.yaml --resume (Join-Path $itoRun 'latest.pt')
+& .\.venv\Scripts\python.exe -m model2.train validate --fixture --config configs/smoke.yaml --resume (Join-Path $itoRun 'latest.pt')
+```
+
+Real training uses `train --config configs/base.yaml --cache PATH --manifest PATH
+--output NEW_DIRECTORY`. The JSON manifest must carry verified authorization
+(`training_authorized`, `source`, `terms`, `verified_by`, `verified_on`,
+`source_sha256`), `dataset` fingerprint, verified `membership` (cleaned,
+development, test and excluded IDs), `split`, `split_fingerprint`, and fixed
+`validation` manifests. Optional `light_validation` manifests support interim
+monitoring. The official source rights and membership are currently pending.
+
+Use `configs/pilot.yaml --pilot-iterations 500` for an authorized pilot, with
+1,000, 3,000 and 5,000 as additional choices. Use `--phase 1`, `--phase 2a`
+or `--phase 2b` to stop after one named phase. A new phase 2a run needs
+`--initialize-from` a completed phase 1 checkpoint. For phase 2b use the
+`accepted-2a.pt` artifact from a completed 2a run. Full-state resume uses
+`--resume` in the original run directory with the same effective configuration.
+Remove `--fixture` and supply the authorized cache and manifest for real
+validation. Per-iteration metrics and rollback events are recorded in
+`events.jsonl`.
+
+## Benchmark CPU
+
+```powershell
+& .\.venv\Scripts\python.exe scripts/benchmark_ito.py --output results/benchmark/ito-rerun
+```
+
+Lệnh chạy ba pha trên fixture, ghi JSON/CSV và so 4/6/8/10/16 luồng.
+
+<details>
+<summary>Tài liệu tham chiếu cho pipeline M2-Learned cũ</summary>
 
 Dự án nghiên cứu: **Exploiting Identity-Specific Within-Person Variation in
 Face Embedding Space for Face Verification**. Mục tiêu là kiểm tra liệu thông
@@ -131,16 +191,7 @@ Mỗi N có đúng nửa positive/nửa negative. Sampler chọn enrollment iden
 identity đủ ảnh, báo lỗi; hãy cấu hình N nhỏ hơn, không âm thầm bỏ N.
 Các danh tính ít ảnh hơn vẫn có thể là negative probe.
 
-## 4. Cài đặt trên Windows PowerShell
-
-Máy này đã có Python 3.11.9 và `.venv`. Trên máy mới:
-
-```powershell
-$python311 = "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe"
-& $python311 -m venv .venv
-& .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-& .\.venv\Scripts\python.exe -m pip install --no-build-isolation --no-deps -e .
-```
+## 4. Tái lập môi trường Windows
 
 `requirements-lock.txt` ghi lại toàn bộ phiên bản của môi trường đã kiểm tra.
 Có thể thay dòng cài requirements bằng `-r requirements-lock.txt` trên cùng
@@ -245,3 +296,5 @@ phân tích correction/weights theo N và confidence intervals theo identity.
 
 Triển khai dùng API [PyTorch Cholesky](https://docs.pytorch.org/docs/stable/generated/torch.linalg.cholesky.html)
 và [scikit-learn ROC](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_curve.html).
+
+</details>
