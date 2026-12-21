@@ -1,4 +1,9 @@
-﻿import hashlib
+﻿"""Kiểm thử phần dữ liệu và giao thức DÙNG CHO PIPELINE CUỐI:
+cache (schema, round-trip, fingerprint), split theo danh tính đủ số lượng,
+sampler tái lập, tính toàn vẹn manifest và giao thức 3+1, B0 và ngưỡng FAR
+(validation_far_threshold từ chối split="test").
+"""
+import hashlib
 import pickle
 
 import numpy as np

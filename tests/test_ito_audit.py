@@ -1,4 +1,4 @@
-﻿"""T06 stress checks with deterministic, nonzero personalization."""
+﻿"""Kiểm thử T06 của ITO-Net: vế phải ridge, cá nhân hóa trên nhiều ô, và B0 với probe 1 ảnh khớp mô hình cũ."""
 
 import pytest
 import torch

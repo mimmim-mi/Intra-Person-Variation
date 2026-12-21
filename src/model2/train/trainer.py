@@ -1,4 +1,7 @@
-﻿"""ITO-Net iteration trainer, phase lifecycle and deterministic resume."""
+﻿"""Trainer của ITO-Net: vòng lặp theo bước, vòng đời các pha, rollback và resume tái lập.
+
+Thuộc hướng KHẢO SÁT ITO-Net (báo cáo mục 3.4.1), không thuộc Model 2 cuối cùng (V2).
+"""
 
 import json
 import math
@@ -28,16 +31,19 @@ from .validation import Validation
 
 
 def _git_commit():
+    """Mã commit git hiện tại (ghi vào checkpoint để truy vết)."""
     result = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True)
     return result.stdout.strip() if result.returncode == 0 else None
 
 
 def _components(loss):
+    """Chuyển các thành phần loss thành số thực để ghi log."""
     return {field.name: float(value.detach()) if isinstance(value, torch.Tensor) else value
             for field in fields(loss) if (value := getattr(loss, field.name)) is not None}
 
 
 class Trainer:
+    """Điều phối huấn luyện: lấy mẫu episode, forward, loss, cập nhật, đánh giá định kỳ, lưu checkpoint."""
     def __init__(self, cfg, data, directory, *, resume=None, initialize=None, phase="1"):
         self.cfg = cfg
         if cfg["profile"] not in ("official", "pilot", "smoke"):

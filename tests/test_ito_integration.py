@@ -1,4 +1,5 @@
-﻿import copy
+﻿"""Kiểm thử tích hợp ITO-Net: các chế độ forward, gain, tính đối xứng / hoán vị / padding, cô lập gradient, batch chuẩn."""
+import copy
 from time import perf_counter
 
 import pytest

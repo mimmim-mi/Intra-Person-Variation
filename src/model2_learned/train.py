@@ -1,4 +1,7 @@
-"""CLI training. Statistical fitting and checkpoint selection use train/validation only."""
+"""Huấn luyện M2-Learned qua dòng lệnh. Fit thống kê và chọn checkpoint chỉ dùng train / validation.
+
+Thuộc pipeline M2-Learned CŨ (trước ITO-Net), chỉ chạy trên dữ liệu tổng hợp; không thuộc Model 2 cuối cùng (V2) và không có trong báo cáo.
+"""
 import argparse
 import json
 from pathlib import Path
@@ -35,6 +38,7 @@ def batches(dataset, batch_size, seed=None):
 
 @torch.no_grad()
 def predict(model, dataset, device, batch_size=32):
+    """Chấm điểm mọi trial của dataset."""
     model.eval()
     records = [None] * len(dataset)
     for indices, tensors in batches(dataset, batch_size):
@@ -47,6 +51,7 @@ def predict(model, dataset, device, batch_size=32):
 
 
 def prepare_protocol(data, cfg, path):
+    """Tạo hoặc đọc lại giao thức trial đã lưu (để mọi biến thể dùng chung)."""
     path = Path(path)
     if path.exists():
         protocol = json.loads(path.read_text(encoding='utf-8'))
@@ -68,6 +73,7 @@ def prepare_protocol(data, cfg, path):
 
 
 def train(cfg):
+    """Vòng huấn luyện với dừng sớm theo validation."""
     if min(cfg['epochs'], cfg['patience'], cfg['batch_size'], cfg['train_per_size']) < 1:
         raise ValueError("epochs, patience, batch size, episode count must be positive")
     seed_all(cfg['seed'])
@@ -127,6 +133,7 @@ def train(cfg):
 
 
 def load_checkpoint(path, device='cpu'):
+    """Nạp checkpoint và dựng lại mô hình theo cấu hình đã lưu."""
     checkpoint = torch.load(path, map_location=device, weights_only=True)
     cfg = checkpoint['config']
     model = M2Learned(Preprocessor(cfg['projection_dim'], cfg['epsilon']), cfg['variant'],
@@ -137,6 +144,7 @@ def load_checkpoint(path, device='cpu'):
 
 
 def main():
+    """Điểm vào dòng lệnh."""
     parser = argparse.ArgumentParser()
     parser.add_argument('--config', default='configs/model2.yaml')
     args = parser.parse_args()

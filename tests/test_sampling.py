@@ -1,3 +1,4 @@
+"""Kiểm thử chia danh tính, lấy mẫu trial cân bằng, chặn rò rỉ danh tính và round-trip NPZ (pipeline M2-Learned cũ)."""
 import numpy as np
 import pytest
 

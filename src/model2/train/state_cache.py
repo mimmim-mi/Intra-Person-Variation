@@ -1,4 +1,7 @@
-﻿"""Bounded adapter-state cache for the frozen population phase."""
+﻿"""Bộ đệm có giới hạn cho trạng thái State Adapter khi nhánh population đã đóng băng.
+
+Thuộc hướng KHẢO SÁT ITO-Net (báo cáo mục 3.4.1), không thuộc Model 2 cuối cùng (V2).
+"""
 
 import hashlib
 from collections import OrderedDict
@@ -9,6 +12,7 @@ from .checkpoint import fingerprint
 
 
 class AdapterCache:
+    """Lưu trạng thái adapter theo chỉ số ảnh; bị xóa khi tham số population hoặc dữ liệu thay đổi."""
     def __init__(self, max_rows):
         self.max_rows = max_rows
         self.rows = OrderedDict()

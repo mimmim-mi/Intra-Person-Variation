@@ -1,4 +1,7 @@
-﻿"""Execute the two continuous authorized pilot phases after S3."""
+﻿"""Chạy liên tục hai pha pilot ITO-Net đã được cấp quyền, sau khi gate S3 đạt.
+
+Hướng KHẢO SÁT, không thuộc pipeline Model 2 cuối cùng (V2).
+"""
 
 import csv
 import json
@@ -18,10 +21,12 @@ MILESTONES = (500, 1000, 3000, 5000)
 
 
 def write(path, value):
+    """Ghi JSON."""
     path.write_text(json.dumps(value, allow_nan=False, indent=2), encoding="utf-8")
 
 
 def config():
+    """Cấu hình pilot với chu kỳ đánh giá 5.000 bước."""
     cfg = load_config("configs/pilot.yaml")
     cfg.pop("pilot_budgets", None)
     cfg["evaluation_interval"] = 5000
@@ -36,6 +41,7 @@ def config():
 
 
 def advance(trainer, target):
+    """Huấn luyện tới bước đích của pha hiện tại; dừng nếu trạng thái bất thường."""
     while trainer.phase_step < target and trainer.status == "RUNNING":
         status = trainer.run(max_steps=target - trainer.phase_step, stop_after=trainer.phase)
         if status not in ("PAUSED", "COMPLETE"):
@@ -45,6 +51,7 @@ def advance(trainer, target):
 
 
 def milestones(trainer, summary):
+    """Lưu checkpoint và đánh giá tại các mốc bước của pha."""
     phase = trainer.phase
     out = trainer.store.directory
     for target in MILESTONES:
@@ -68,6 +75,7 @@ def milestones(trainer, summary):
 
 
 def main():
+    """Kiểm tra S3 đạt, rồi chạy pha 1 và pha 2."""
     s3 = json.loads((ROOT / "s3/s3.json").read_text(encoding="utf-8"))
     if s3["status"] != "PASS":
         raise RuntimeError("S3 did not pass")

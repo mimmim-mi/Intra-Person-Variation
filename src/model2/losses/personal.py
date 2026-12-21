@@ -1,4 +1,7 @@
-﻿"""Personal verification, distance-bin balancing and consistency objective."""
+﻿"""Loss pha cá nhân của ITO-Net: BCE xác thực, cân bằng theo khoảng cách và nhất quán operator.
+
+Thuộc hướng KHẢO SÁT ITO-Net / ITO-Residual (báo cáo mục 3.4.1 - 3.4.2), không thuộc Model 2 cuối cùng (V2).
+"""
 
 import math
 from dataclasses import dataclass
@@ -73,6 +76,7 @@ class DistanceBins(nn.Module):
 
 @torch.no_grad()
 def nearest_distance(relation: Tensor, mask: Tensor) -> Tensor:
+    """Khoảng cách quan hệ nhỏ nhất giữa hai tập (bỏ vị trí bị che)."""
     return relation.norm(dim=-1).masked_fill(~mask, torch.inf).amin(dim=(-2, -1))
 
 
@@ -85,6 +89,7 @@ def consistency_matrix(operator: Tensor) -> Tensor:
 
 
 def operator_consistency(operators: Tensor) -> Tensor:
+    """Phạt sự khác nhau giữa các operator của cùng danh tính (loss nhất quán)."""
     if not len(operators):
         return operators.sum()
     q1, q2, q3 = consistency_matrix(operators).unbind(dim=1)
@@ -95,6 +100,7 @@ def operator_consistency(operators: Tensor) -> Tensor:
 
 @dataclass(frozen=True)
 class PersonalLosses:
+    """Các thành phần loss pha cá nhân: tổng, xác thực, phân biệt, nhất quán."""
     total: Tensor
     verification: Tensor
     discrimination: Tensor
@@ -106,6 +112,7 @@ class PersonalLosses:
 def personal_loss(full_logit: Tensor, auxiliary_logit: Tensor, labels: Tensor,
                   distance: Tensor, eligible: Tensor, bins: DistanceBins,
                   operators: Tensor) -> PersonalLosses:
+    """Tổng loss pha cá nhân từ logit đầy đủ, logit phụ, trọng số bin khoảng cách và operator."""
     verification = F.binary_cross_entropy_with_logits(full_logit, labels)
     weights = bins.example_weights(distance[eligible], labels[eligible])
     discrimination = F.binary_cross_entropy_with_logits(

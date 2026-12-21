@@ -1,7 +1,8 @@
-"""Validate and execute notebook copies with the repository .venv kernel.
+"""Kiểm tra và chạy bản sao notebook bằng kernel của .venv.
 
-Outputs are written under ignored results/, never to source notebooks.
-Run from repo root: .venv/Scripts/python.exe scripts/check_notebooks.py
+Chỉ chạy notebook demo tổng hợp (có DEMO = True), notebook nguồn không được
+chứa output. Kết quả ghi vào results/notebooks/, không ghi vào notebook gốc.
+Chạy từ thư mục gốc: .venv/Scripts/python.exe scripts/check_notebooks.py
 """
 import json
 import os
@@ -25,6 +26,7 @@ if sys.platform == 'win32':
 
 
 def execute(path):
+    """Kiểm tra notebook hợp lệ và sạch output, chạy toàn bộ, báo lỗi nếu có ô lỗi, lưu bản đã chạy."""
     notebook = nbformat.read(path, as_version=4)
     nbformat.validate(notebook)
     if not any('DEMO = True' in cell.source for cell in notebook.cells):
@@ -46,6 +48,7 @@ def execute(path):
 
 
 def main():
+    """Chạy notebook 00_ito_smoke.ipynb và ghi validation.json."""
     current = ROOT / 'notebooks' / '00_ito_smoke.ipynb'
     reports = [execute(current)]
     (OUTPUT / 'validation.json').write_text(json.dumps(reports, indent=2), encoding='utf-8')

@@ -1,4 +1,7 @@
-﻿"""Differentiable FP32 Cholesky solves shared by population and personal ridge."""
+﻿"""Các phép giải Cholesky FP32 khả vi, dùng chung cho ridge population và ridge cá nhân.
+
+Thuộc hướng KHẢO SÁT ITO-Net / ITO-Residual (báo cáo mục 3.4.1 - 3.4.2), không thuộc Model 2 cuối cùng (V2).
+"""
 
 import logging
 from contextvars import ContextVar
@@ -13,6 +16,7 @@ factor_observer = ContextVar("ridge_factor_observer", default=None)
 
 
 def _check(name: str, value: Tensor) -> None:
+    """Bắt buộc tensor kiểu float32."""
     if value.dtype != torch.float32:
         raise TypeError(f"{name} must be float32")
     if not torch.isfinite(value).all():
@@ -20,16 +24,19 @@ def _check(name: str, value: Tensor) -> None:
 
 
 def _eye(value: Tensor) -> Tensor:
+    """Ma trận đơn vị cùng kích thước chiều cuối."""
     return torch.eye(value.shape[-1], dtype=value.dtype, device=value.device)
 
 
 def dictionary_gram(dictionary: Tensor) -> Tensor:
+    """Ma trận Gram D^T D của dictionary (kèm điều chuẩn)."""
     _check("dictionary", dictionary)
     gram = dictionary.mT @ dictionary
     return gram + LAMBDA * _eye(gram)
 
 
 def dictionary_rhs(dictionary: Tensor, relation: Tensor) -> Tensor:
+    """Vế phải D^T r của bài toán ridge cho một quan hệ."""
     _check("dictionary", dictionary)
     _check("relation", relation)
     return (dictionary.mT @ relation.unsqueeze(-1)).squeeze(-1)
@@ -43,6 +50,7 @@ def dictionary_rhs_many(dictionary: Tensor, relations: Tensor) -> Tensor:
 
 
 def factor_spd(matrix: Tensor, *, kind: str = "generic") -> Tensor:
+    """Phân rã Cholesky ma trận đối xứng xác định dương; thêm jitter nếu cần và ghi nhận số lần."""
     _check("matrix", matrix)
     factor, info = torch.linalg.cholesky_ex(matrix)
     failures = info != 0
@@ -60,6 +68,7 @@ def factor_spd(matrix: Tensor, *, kind: str = "generic") -> Tensor:
 
 
 def operator_factor(gram: Tensor, operator: Tensor) -> Tensor:
+    """Nhân tử Cholesky cho operator đã chiếu qua Gram."""
     _check("gram", gram)
     _check("operator", operator)
     normal = operator.mT @ gram @ operator
@@ -67,6 +76,7 @@ def operator_factor(gram: Tensor, operator: Tensor) -> Tensor:
 
 
 def _masked(value: Tensor, mask: Tensor | None) -> Tensor:
+    """Đặt 0 tại vị trí bị che."""
     if mask is None:
         return value
     if mask.dtype != torch.bool:
@@ -75,6 +85,7 @@ def _masked(value: Tensor, mask: Tensor | None) -> Tensor:
 
 
 def coefficients(factor: Tensor, rhs: Tensor, mask: Tensor | None = None) -> Tensor:
+    """Giải hệ số ridge từ nhân tử Cholesky và vế phải."""
     _check("factor", factor)
     _check("rhs", rhs)
     result = torch.cholesky_solve(_masked(rhs, mask).unsqueeze(-1), factor).squeeze(-1)
@@ -84,6 +95,7 @@ def coefficients(factor: Tensor, rhs: Tensor, mask: Tensor | None = None) -> Ten
 
 def ridge_cost(factor: Tensor, operator: Tensor, rhs: Tensor,
                relation: Tensor, mask: Tensor | None = None) -> Tensor:
+    """Chi phí tái tạo ridge của quan hệ sau khi chiếu lên operator."""
     _check("operator", operator)
     _check("rhs", rhs)
     _check("relation", relation)

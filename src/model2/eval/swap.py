@@ -1,4 +1,7 @@
-﻿"""Validation-only gallery memory interventions, with original evidence held fixed."""
+﻿"""Can thiệp hoán đổi bộ nhớ gallery chỉ trên validation, giữ nguyên evidence gốc.
+
+Thuộc hướng KHẢO SÁT ITO-Net / ITO-Residual (báo cáo mục 3.4.1 - 3.4.2), không thuộc Model 2 cuối cùng (V2).
+"""
 
 from dataclasses import dataclass
 
@@ -12,6 +15,7 @@ from model2.losses.personal import consistency_matrix
 
 @dataclass(frozen=True)
 class Donors:
+    """Danh sách donor cùng danh tính và donor khớp của danh tính khác."""
     same: list[int]
     matched: list[int]
     random: list[int]
@@ -80,6 +84,7 @@ class MemoryMatcher:
 
 
 def _batch(cache, galleries, probes, extra=()):
+    """Gom chỉ số ảnh duy nhất và tạo tensor đầu vào cho mô hình."""
     a, b = torch.tensor(galleries), torch.tensor(probes)
     unique = torch.cat((a.flatten(), b.flatten(), *(torch.tensor(item).flatten() for item in extra))).unique()
     remap = tuple(torch.searchsorted(unique, torch.tensor(item)) for item in extra)
@@ -89,6 +94,7 @@ def _batch(cache, galleries, probes, extra=()):
 
 
 def interventions(cache, model, rows, donors):
+    """Chấm điểm trial với bộ nhớ gốc và bộ nhớ hoán đổi."""
     galleries, probes = ([row[key] for row in rows] for key in ("a", "b"))
     arguments, mappings = _batch(cache, galleries, probes,
                                  tuple([getattr(donor, kind) for donor in donors]

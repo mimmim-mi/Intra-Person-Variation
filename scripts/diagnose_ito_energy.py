@@ -1,4 +1,7 @@
-﻿"""Compare distance, raw ridge, normalization and pooling on one locked monitor."""
+﻿"""So sánh các thành phần năng lượng của ITO-Net (khoảng cách, ridge thô, ridge chuẩn hóa, pooling) trên một manifest theo dõi.
+
+Hướng KHẢO SÁT, không thuộc pipeline Model 2 cuối cùng (V2).
+"""
 
 import json
 

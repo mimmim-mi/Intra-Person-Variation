@@ -1,4 +1,9 @@
-﻿"""Detached evidence weighting and explicitly updated training-only statistics."""
+﻿"""Trọng số evidence (tách khỏi gradient) và thống kê EMA chỉ cập nhật trên train của ITO-Net.
+
+Ý tưởng giống effective evidence của V2 (ảnh càng giống nhau càng ít "bằng chứng"),
+nhưng tính trong không gian trạng thái học được và có bandwidth cập nhật theo EMA.
+Thuộc hướng KHẢO SÁT ITO-Net / ITO-Residual (báo cáo mục 3.4.1 - 3.4.2), không thuộc Model 2 cuối cùng (V2).
+"""
 
 import math
 from dataclasses import dataclass
@@ -74,16 +79,19 @@ class EvidenceEMA(nn.Module):
 
 
 def evidence_scale(effective: Tensor) -> Tensor:
+    """Hệ số co theo evidence: e / (e + 2), tiến về 1 khi tập có nhiều bằng chứng."""
     return effective / (effective + 2)
 
 
 @torch.no_grad()
 def relation_weight(squared: Tensor, stats: EvidenceStats) -> Tensor:
+    """Trọng số của một quan hệ theo độ lớn: r^2 / (r^2 + epsilon^2)."""
     return squared / (squared + stats.epsilon_squared)
 
 
 @torch.no_grad()
 def joint_evidence(a: SetEvidence, b: SetEvidence) -> Tensor:
+    """Evidence chung của hai tập (kết hợp số quan hệ hiệu dụng của A và B)."""
     x, y = a.effective_relations, b.effective_relations
     larger = torch.maximum(x, y)
     smaller = torch.minimum(x, y)
@@ -92,6 +100,7 @@ def joint_evidence(a: SetEvidence, b: SetEvidence) -> Tensor:
 
 
 class EffectiveEvidence(nn.Module):
+    """Tính trọng số ảnh và số ảnh / quan hệ hiệu dụng của một tập (không lan truyền gradient)."""
     @torch.no_grad()
     def forward(self, states: Tensor, mask: Tensor, stats: EvidenceStats) -> SetEvidence:
         states = states.masked_fill(~mask[..., None], 0)

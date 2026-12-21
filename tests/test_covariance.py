@@ -1,3 +1,4 @@
+"""Kiểm thử covariance, shrinkage, likelihood và phép chiếu của M2-Learned (pipeline cũ, dữ liệu tổng hợp)."""
 import numpy as np
 import pytest
 import torch

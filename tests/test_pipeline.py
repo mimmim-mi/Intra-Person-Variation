@@ -1,3 +1,4 @@
+"""Kiểm thử metric với điểm đã biết và chu trình huấn luyện - checkpoint - đánh giá của M2-Learned."""
 import yaml
 
 from common.metrics import verification_metrics

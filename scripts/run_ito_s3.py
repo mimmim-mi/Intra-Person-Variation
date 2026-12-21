@@ -1,4 +1,8 @@
-﻿"""S3 diagnostic on 50 authorized training identities and a locked held-out set."""
+﻿"""Gate S3 của ITO-Net: huấn luyện trên 50 danh tính train, kiểm tra mô hình fit được (AUC > 0,9) và
+kiểm tra xáo nhãn trên tập giữ lại (AUC phải về khoảng 0,5).
+
+Hướng KHẢO SÁT, không thuộc pipeline Model 2 cuối cùng (V2).
+"""
 
 import argparse
 import json

@@ -1,4 +1,8 @@
-﻿"""Shared FP32 tensor interfaces. U is unique images, E episodes, T tokens."""
+﻿"""Giao diện tensor FP32 dùng chung giữa các mô-đun ITO-Net.
+
+Ký hiệu shape: U = số ảnh khác nhau trong batch, E = số episode (trial), T = số token.
+Thuộc hướng KHẢO SÁT ITO-Net / ITO-Residual (báo cáo mục 3.4.1 - 3.4.2), không thuộc Model 2 cuối cùng (V2).
+"""
 
 from dataclasses import dataclass
 from typing import Protocol
@@ -43,6 +47,7 @@ class SetEvidence:
 
 @dataclass(frozen=True)
 class VerificationScores:
+    """Điểm đầu ra của nhánh xác thực: logit population và logit cuối cùng [E]."""
     population_logit: Tensor  # [E]
     logit: Tensor  # [E]
     cross_gain: Tensor  # [E]

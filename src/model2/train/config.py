@@ -1,4 +1,10 @@
-﻿"""Configuration and authorization for local ITO training."""
+﻿"""Cấu hình huấn luyện và cổng kiểm tra quyền sử dụng dữ liệu.
+
+authorized_data() là điểm nạp dữ liệu DUY NHẤT của mọi script thực nghiệm:
+kiểm tra quyền sử dụng, fingerprint dữ liệu, rồi TÍNH LẠI split từ danh sách
+thành viên và so khớp với split đã lưu. Nếu dữ liệu hoặc split bị đổi, mọi
+script đều dừng.
+"""
 
 import json
 from copy import deepcopy
@@ -17,6 +23,7 @@ from .checkpoint import fingerprint
 
 @dataclass(frozen=True)
 class TrainingData:
+    """Gói dữ liệu đã xác minh: cache, split, các manifest validation và thông tin quyền sử dụng."""
     cache: EmbeddingCache
     split: dict
     validation: tuple
@@ -28,6 +35,7 @@ class TrainingData:
 
 
 def verify_authorization(authorization):
+    """Yêu cầu training_authorized = true và đủ thông tin nguồn, điều khoản, người xác minh, SHA-256."""
     if not authorization or authorization.get("training_authorized") is not True:
         raise PermissionError("training_authorized=false or absent; PKL rights are unverified")
     required = ("source", "terms", "verified_by", "verified_on", "source_sha256")
@@ -36,6 +44,7 @@ def verify_authorization(authorization):
 
 
 def _merge(base, overrides):
+    """Gộp đệ quy cấu hình con vào cấu hình cha (hỗ trợ khóa extends trong YAML)."""
     for key, value in overrides.items():
         if isinstance(value, dict) and isinstance(base.get(key), dict):
             _merge(base[key], value)
@@ -45,6 +54,7 @@ def _merge(base, overrides):
 
 
 def load_config(path):
+    """Đọc YAML, hỗ trợ kế thừa qua khóa extends."""
     path = Path(path)
     cfg = yaml.safe_load(path.read_text(encoding="utf-8-sig"))
     cfg = cfg.get("ito", cfg)
@@ -53,6 +63,12 @@ def load_config(path):
 
 
 def authorized_data(cache_path, manifest_path):
+    """Nạp cache và manifest sau khi kiểm tra đầy đủ.
+
+    Kiểm tra: quyền sử dụng; danh sách thành viên đã xác minh; SHA-256 nguồn và
+    fingerprint cache; split tính lại phải trùng split và split_fingerprint đã lưu.
+    Trả về TrainingData.
+    """
     manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8-sig"))
     authorization = manifest.get("authorization", {})
     verify_authorization(authorization)

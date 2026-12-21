@@ -1,4 +1,7 @@
-﻿"""Measure the local effect of a train-BCE descent direction on validation cosine."""
+﻿"""Đo ảnh hưởng cục bộ của một bước giảm BCE trên train lên khoảng cách cosine genuine - impostor trên validation (ITO-Net).
+
+Hướng KHẢO SÁT, không thuộc pipeline Model 2 cuối cùng (V2).
+"""
 
 import json
 

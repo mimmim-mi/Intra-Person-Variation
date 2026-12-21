@@ -1,4 +1,9 @@
-"""Measure the geometric sensitivity of the T10 residual intervention."""
+"""Đo độ nhạy hình học của phép can thiệp residual T10 (báo cáo mục 4.9 - 4.10).
+
+Hướng KHẢO SÁT, không thuộc pipeline Model 2 cuối cùng (V2). Kiểm tra: sau khi ghép residual của donor vào centroid thật, các đại
+lượng hình học (cosine, độ trùng không gian con) thay đổi thế nào, có và không
+có chuẩn hóa L2, có và không làm trắng.
+"""
 import numpy as np
 from threadpoolctl import threadpool_limits
 
@@ -7,12 +12,14 @@ from model2.eval.bootstrap import paired_interval
 
 
 def overlap(a,b):
+    """Độ trùng giữa hai không gian con chính (tối đa 3 chiều) của hai residual, trong [0, 1]."""
     rank=min(3,a.shape[1]-1,b.shape[1]-1)
     sa,sb=[np.linalg.svd(x,full_matrices=False)[2][:,:rank] for x in (a,b)]
     return ((sa@sb.swapaxes(1,2))**2).sum((1,2))/rank
 
 
 def audit(data,n,t):
+    """Chạy kiểm định cho tập n ảnh trên danh tính validation; trả về dict thống kê và khoảng tin cậy."""
     cache=data.cache
     pools=distinct_rows(cache)
     ids=[i for i in data.split["validation"] if len(pools[i])>=2*n]

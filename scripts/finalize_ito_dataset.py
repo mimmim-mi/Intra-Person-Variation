@@ -1,4 +1,13 @@
-﻿"""Freeze the audited Model 1 split and prepare validation after authorization."""
+﻿"""Đóng băng split đã kiểm định và chuẩn bị manifest validation (báo cáo mục 4.1 - 4.2).
+
+Hai hành động:
+  split   : đọc danh sách thành viên của Model 1 (kiểm tra SHA-256), đếm ảnh trực
+            tiếp từ file PKL đã kiểm định, tạo split theo danh tính và thống kê
+            từng tập -> results/dataset/split_manifest.json.
+  prepare : sau khi có file xác nhận quyền sử dụng, tạo cache .npz, các manifest
+            validation đầy đủ và rút gọn -> data/ito/training_manifest.json.
+Tập test chỉ được ghi danh sách danh tính; trial test chỉ được tạo ở T13.
+"""
 
 import argparse
 import csv
@@ -27,11 +36,13 @@ from model2.train.monitoring import working_set_mib
 
 
 def sha(path):
+    """SHA-256 của một file."""
     with Path(path).open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def read_rows(path, expected):
+    """Đọc file CSV thành viên của Model 1 sau khi kiểm tra SHA-256."""
     data = Path(path).read_bytes()
     if hashlib.sha256(data).hexdigest() != expected:
         raise ValueError(f"Model 1 source SHA-256 mismatch: {path}")
@@ -68,6 +79,12 @@ def audited_counts(path):
 
 
 def create_split(cfg):
+    """Tạo split và thống kê từ danh sách thành viên đã kiểm định.
+
+    Kiểm tra số ảnh từng danh tính khớp với file PKL; split được tạo hai lần với
+    thứ tự đầu vào đảo ngược để chắc chắn kết quả không phụ thuộc thứ tự; tập test
+    phải đúng tập test của Model 1.
+    """
     rows = read_rows(cfg["raw_split"], cfg["raw_split_sha256"])
     cleaned = read_rows(cfg["cleaned_split"], cfg["cleaned_split_sha256"])
     audit = audited_counts(cfg["pkl"])
@@ -103,6 +120,7 @@ def create_split(cfg):
 
 
 def validation_manifests(cache, identities, options, seed):
+    """Tạo manifest validation đầy đủ cho ITO và 3+1, kèm bản rút gọn để theo dõi nhanh khi huấn luyện."""
     full, light = [], []
     for name in ("ito", "model1"):
         spec = options[name]
@@ -125,6 +143,7 @@ def validation_manifests(cache, identities, options, seed):
 
 
 def write(path, data):
+    """Ghi JSON vào file mới (chế độ "x": không ghi đè)."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf-8", newline="\n") as stream:
@@ -133,6 +152,7 @@ def write(path, data):
 
 
 def prepare(cfg, authorization_path):
+    """Kiểm tra quyền sử dụng, tái tạo split, tạo cache và manifest huấn luyện; lỗi giữa chừng thì xóa cache vừa tạo."""
     authorization = json.loads(Path(authorization_path).read_text(encoding="utf-8-sig"))
     verify_authorization(authorization)
     if authorization["source_sha256"] != PKL_SHA256:
@@ -169,6 +189,7 @@ def prepare(cfg, authorization_path):
 
 
 def main():
+    """Điểm vào dòng lệnh: python scripts/finalize_ito_dataset.py split|prepare [--authorization FILE]."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("split", "prepare"))
     parser.add_argument("--config", default="configs/dataset.yaml")

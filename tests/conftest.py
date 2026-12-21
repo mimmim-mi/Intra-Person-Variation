@@ -1,3 +1,4 @@
+"""Fixture pytest dùng chung cho các test M2-Learned: dữ liệu tổng hợp, split và bộ tiền xử lý."""
 import numpy as np
 import pytest
 import torch

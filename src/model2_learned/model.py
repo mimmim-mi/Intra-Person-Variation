@@ -1,3 +1,7 @@
+"""Mô hình M2-Learned: cosine gốc + cosine danh tính + hiệu chỉnh tương thích biến thiên.
+
+Thuộc pipeline M2-Learned CŨ (trước ITO-Net), chỉ chạy trên dữ liệu tổng hợp; không thuộc Model 2 cuối cùng (V2) và không có trong báo cáo.
+"""
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -12,6 +16,7 @@ VARIANTS = ('B0', 'B1', 'M2-stat', 'M2-learned', 'M2-no-variation', 'M2-no-ident
 
 
 class M2Learned(nn.Module):
+    """Mô hình M2-Learned với các biến thể và siêu tham số kappa, lambda_v, gamma."""
     def __init__(self, preprocessor, variant='M2-learned', kappa=5., lambda_v=1., gamma=0.1):
         super().__init__()
         if variant not in VARIANTS or min(kappa, lambda_v, gamma) <= 0:

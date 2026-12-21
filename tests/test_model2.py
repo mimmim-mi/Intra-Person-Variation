@@ -1,3 +1,4 @@
+"""Kiểm thử mô hình M2-Learned (pipeline cũ): kích thước, shrinkage, logit cuối và các ablation."""
 import pytest
 import torch
 from torch.nn import functional as F

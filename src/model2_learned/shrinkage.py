@@ -1,3 +1,7 @@
+"""Hệ số shrinkage học được từ đặc trưng của tập enrollment.
+
+Thuộc pipeline M2-Learned CŨ (trước ITO-Net), chỉ chạy trên dữ liệu tổng hợp; không thuộc Model 2 cuối cùng (V2) và không có trong báo cáo.
+"""
 import torch
 from torch import nn
 
@@ -21,6 +25,7 @@ def enrollment_features(y, sample, prior):
 
 
 class LearnedShrinkage(nn.Module):
+    """MLP 5 -> 32 -> 1 (sigmoid) dự đoán trọng số shrinkage; bằng 0 khi chỉ có 1 ảnh."""
     def __init__(self):
         super().__init__()
         self.network = nn.Sequential(nn.Linear(5, 32), nn.ReLU(), nn.Linear(32, 1), nn.Sigmoid())

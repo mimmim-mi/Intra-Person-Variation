@@ -1,4 +1,10 @@
-﻿"""Identity-balanced batches of masked ITO-Net episodes."""
+﻿"""Bộ lấy mẫu episode cho huấn luyện ITO-Net và các hàm chọn ảnh dùng chung.
+
+Với Model 2 cuối cùng chỉ cần hai hàm:
+  * distinct_rows(): bỏ ảnh trùng vector trong cùng danh tính.
+  * unit_centroids(): centroid chuẩn hóa của từng danh tính (để chọn hard impostor).
+EpisodeSampler chỉ phục vụ hướng khảo sát ITO-Net / ITO-Residual (mục 3.4).
+"""
 
 import copy
 from dataclasses import dataclass
@@ -13,6 +19,7 @@ B_SIZES = (1, 2, 3)
 
 @dataclass(frozen=True)
 class EpisodeBatch:
+    """Một lô episode: chỉ số ảnh, chỉ số enrollment/probe cục bộ, mặt nạ, nhãn và loại impostor."""
     sample_indices: np.ndarray  # [U], indices into cache
     a_indices: np.ndarray  # [E,5], local indices into sample_indices
     b_indices: np.ndarray  # [E,3]
@@ -23,7 +30,11 @@ class EpisodeBatch:
 
 
 def distinct_rows(cache):
-    """Keep the first source row per exact-vector group within each identity."""
+    """Giữ ảnh đầu tiên của mỗi nhóm vector trùng hệt trong từng danh tính.
+
+    Trả về {danh tính: [chỉ số ảnh đại diện]}. Mọi giao thức và fit_transforms
+    dùng hàm này, nên ảnh trùng không bao giờ được đếm hai lần.
+    """
     by_id = rows_by_identity(cache)
     for identity, rows in by_id.items():
         representatives = {}
@@ -34,12 +45,13 @@ def distinct_rows(cache):
 
 
 def unit_centroids(cache, rows):
+    """Centroid (trung bình) của mỗi nhóm chỉ số ảnh, chuẩn hóa L2. Trả về [số nhóm, 512]."""
     centers = np.stack([cache.embeddings[indices].mean(axis=0) for indices in rows])
     return centers / np.maximum(np.linalg.norm(centers, axis=1, keepdims=True), 1e-12)
 
 
 class EpisodeSampler:
-    """Sample one probe and its matched positive/negative per selected identity."""
+    """Lấy mẫu episode cân bằng danh tính cho ITO-Net: mỗi probe có một cặp genuine và một impostor (hard hoặc random)."""
 
     def __init__(self, cache, identities, *, identities_per_batch=32, images_per_identity=8,
                  a_sizes=A_SIZES, b_sizes=B_SIZES, seed=42):

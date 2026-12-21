@@ -1,4 +1,7 @@
-﻿"""Run B0 or compare saved ITO checkpoints on authorized validation manifests."""
+﻿"""Chạy B0 hoặc so sánh các checkpoint ITO-Net đã lưu trên manifest validation đã cấp quyền.
+
+Hướng KHẢO SÁT, không thuộc pipeline Model 2 cuối cùng (V2).
+"""
 
 import argparse
 import csv

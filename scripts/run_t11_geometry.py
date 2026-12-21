@@ -1,4 +1,16 @@
-"""T11 CPU experiment with identity-disjoint train selection and locked validation."""
+"""T11 - Thí nghiệm GPV (kiểm soát hình học) trên CPU - báo cáo mục 3.4.4.
+
+Hướng KHẢO SÁT, không thuộc pipeline Model 2 cuối cùng (V2). Kết quả GPV được so sánh với V2 ở T12 rồi bị loại.
+
+Ý tưởng GPV: thay k_cov bằng một feature đo mức độ residual của tập này "giải
+thích" được residual của tập kia sau khi loại thành phần nằm trong mặt phẳng
+hai centroid (để không lặp lại thông tin cosine). Có các biến thể đối chứng:
+không làm trắng, không xử lý hình học, quay ngẫu nhiên, hoán đổi enrollment.
+
+Chọn số chiều 32 hoặc 64 bằng 3-fold CV trên danh tính TRAIN (không dùng validation).
+Siêu tham số cố định trong CONFIG: shrinkage 0,35, C = 0,1, 160 genuine train,
+400 genuine validation, bootstrap 500 lần.
+"""
 import csv
 import gzip
 import json
@@ -25,6 +37,7 @@ VARIANTS = ("32", "64", "no-whitening", "no-geometry", "rotation", "swap")
 
 
 def make_manifest(cache, ids, name, count):
+    """Dựng trial cho GPV: giao thức ITO/3+1 qua build_protocol, hoặc giao thức n x n (n ảnh mỗi bên) với 5 hard + 5 random impostor."""
     if name in ("ito","model1"):
         return build_protocol(cache,ids,split="validation",protocol=name,genuine_per_cell=count,seed=42)
     n=int(name.split("x")[0])
@@ -53,6 +66,7 @@ def make_manifest(cache, ids, name, count):
 
 
 def transforms(cache,ids):
+    """Học các phép biến đổi từ danh tính train: (P, q, h) của T10 và 64 vector riêng / trị riêng của pooled within-person covariance."""
     pools=distinct_rows(cache)
     t10,_=fit_transforms(cache,pools,ids)
     rng=np.random.default_rng(42)
@@ -63,6 +77,7 @@ def transforms(cache,ids):
 
 
 def orthogonal(r,a,b):
+    """Loại khỏi residual r thành phần nằm trong mặt phẳng tạo bởi hai centroid a, b (Gram-Schmidt)."""
     u=unit(a)
     v=unit(b-(b*u).sum(-1,keepdims=True)*u)
     for q in (u,v):
@@ -71,6 +86,7 @@ def orthogonal(r,a,b):
 
 
 def direction(a,b,d):
+    """Điểm định hướng: log-likelihood tương đối của residual b dưới covariance shrinkage tạo từ residual a (dùng Cholesky)."""
     lam=CONFIG["shrinkage"]
     base=1-lam
     a=a/np.linalg.norm(a,axis=(1,2),keepdims=True).clip(1e-10)*np.sqrt(d*lam/base)
@@ -84,6 +100,7 @@ def direction(a,b,d):
 
 
 def compatibility(a,b,basis,eigen,variant,donor=None,dimension=32):
+    """Feature GPV cho một lô trial, theo biến thể: 32/64 chiều, no-whitening, no-geometry, rotation hoặc swap (donor)."""
     am,bm=a.mean(1),b.mean(1)
     raw_a,raw_b=a-am[:,None],b-bm[:,None]
     if donor is not None:
@@ -126,6 +143,7 @@ def compatibility(a,b,basis,eigen,variant,donor=None,dimension=32):
 
 
 def matrix(cache,rows,t,do_swap=True,main=None):
+    """Tính 13 feature V2 và các feature GPV cho mọi trial; tùy chọn tạo bản hoán đổi enrollment khớp cosine và dispersion."""
     t10,basis,eigen=t
     x=cache.embeddings
     controls=np.empty((len(rows),13))
@@ -167,22 +185,27 @@ def matrix(cache,rows,t,do_swap=True,main=None):
 
 
 def fit(x,y):
+    """Logistic regression (StandardScaler + C = 0,1) dùng cho mọi hệ của T11."""
     return make_pipeline(StandardScaler(),LogisticRegression(C=CONFIG["C"],max_iter=1000)).fit(x,y)
 
 
 def combined(c,g):
+    """Ghép 12 feature V1 với một cột feature GPV."""
     return np.column_stack((c[:,:12],g))
 
 
 def labels(rows):
+    """Nhãn của danh sách trial thành mảng [T]."""
     return np.asarray([r["label"] for r in rows])
 
 
 def tar(y,s):
+    """TAR tại FAR 0,1% (ngưỡng ước lượng trên chính bộ điểm)."""
     return _metrics(y,s)["operating"]["0.001"]["tar"]
 
 
 def save_manifest(name,m,cache):
+    """Lưu manifest trial dạng .json.gz kèm SHA-256."""
     from run_ito_residual import fingerprint
     m=dict(m,cache=cache.fingerprint())
     with gzip.open(ROOT/f"{name}.json.gz","wt",encoding="utf-8") as stream:
@@ -190,12 +213,14 @@ def save_manifest(name,m,cache):
 
 
 def main():
+    """Chọn số chiều bằng CV trên train, rồi chấm validation cho mọi giao thức và ghi results/t11_geometry/."""
     ROOT.mkdir(parents=True,exist_ok=True)
     publish(ROOT/"config.json",CONFIG)
     data=authorized_data("data/ito/embeddings.npz","data/ito/training_manifest.json")
     cache=data.cache
     ids=np.random.default_rng(42).permutation(data.split["train"])
     selection={k:[] for k in ("32","64")}
+    # 3-fold CV CHỈ trên danh tính train để chọn số chiều 32 hay 64 (không đụng validation).
     for group in np.array_split(ids,3):
         train=sorted(set(ids)-set(group))
         t=transforms(cache,train)

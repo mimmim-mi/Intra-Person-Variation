@@ -1,4 +1,8 @@
-﻿"""One-factor Population diagnostics, compared with the original 500-step checkpoint."""
+﻿"""Chẩn đoán một yếu tố cho nhánh Population của ITO-Net: R2 đóng băng State Adapter,
+R3 tăng trọng số regularizer phương sai từ 1 lên 10; so với checkpoint 500 bước gốc.
+
+Hướng KHẢO SÁT, không thuộc pipeline Model 2 cuối cùng (V2).
+"""
 
 import argparse
 import json

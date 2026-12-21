@@ -1,4 +1,7 @@
-﻿"""Measure R02 reconstruction under a shared denominator after the preregistered gate."""
+﻿"""Đo lỗi tái tạo R02 của ITO-Residual với cùng mẫu số epsilon cho genuine và impostor (sau khi gate R02 thất bại).
+
+Hướng KHẢO SÁT, không thuộc pipeline Model 2 cuối cùng (V2).
+"""
 
 from pathlib import Path
 

@@ -1,4 +1,10 @@
-"""ITO-Net v2.3 forward and loss entry points for the three training phases."""
+"""ITO-Net v2.3: forward và loss cho ba pha huấn luyện (1, 2a, 2b) - báo cáo mục 3.4.1.
+
+Pha 1 (A): học nhánh Population (State Adapter, dictionary, operator, energy).
+Pha 2a/2b (B): học bộ nhớ cá nhân (Set Transformer) và personal operator,
+cộng một "gain" vào logit population.
+Thuộc hướng KHẢO SÁT ITO-Net / ITO-Residual (báo cáo mục 3.4.1 - 3.4.2), không thuộc Model 2 cuối cùng (V2).
+"""
 
 from dataclasses import dataclass
 from typing import Literal
@@ -35,6 +41,7 @@ Phase = Literal["1", "2a", "2b"]
 
 @dataclass(frozen=True)
 class ConditionedOperators:
+    """Bốn operator cá nhân hóa: A theo A, B theo B, và hai chiều chéo."""
     a_with_a: Tensor
     b_with_b: Tensor
     b_with_a: Tensor
@@ -43,6 +50,7 @@ class ConditionedOperators:
 
 @dataclass(frozen=True)
 class ITOOutput:
+    """Toàn bộ đầu ra một lượt forward: điểm population, evidence, gain và điểm cuối."""
     population: PopulationScore
     stats: EvidenceStats
     score: Tensor
@@ -83,6 +91,7 @@ class ITOOutput:
 
 
 class ITONet(nn.Module):
+    """Mạng ITO-Net đầy đủ; set_phase() quyết định khối nào được huấn luyện."""
     def __init__(self, *, evidence_config: EvidenceConfig = EvidenceConfig(),
                  population_head_config: PopulationHeadConfig = PopulationHeadConfig(),
                  verification_config: VerificationConfig = VerificationConfig(),
@@ -144,6 +153,7 @@ class ITONet(nn.Module):
                 *, mode: ForwardMode | None = None, cached_state: Tensor | None = None,
                 memory_a_override: Tensor | None = None,
                 memory_b_override: Tensor | None = None) -> ITOOutput:
+        """Forward cho lô episode: embedding [U,512], chỉ số A [E,5], B [E,3] và mặt nạ; mode population / p0 / full."""
         if mode is None:
             mode = "population" if self.phase == "1" else "full"
         if mode not in ("population", "full", "p0"):
@@ -224,6 +234,7 @@ class ITONet(nn.Module):
         return gains, ma, mb, ta.gamma, tb.gamma, operators
 
     def loss_a(self, output: ITOOutput, labels: Tensor, identities: Tensor) -> PopulationLosses:
+        """Loss pha 1 (population): BCE trên điểm population + các regularizer chống sụp biểu diễn."""
         cache = output.population.cache
         if identities.shape != cache.sources.state.shape[:1]:
             raise ValueError("Identity metadata must align with unique images")
@@ -265,6 +276,7 @@ class ITONet(nn.Module):
     def loss_b(self, output: ITOOutput, labels: Tensor, *,
                identities: Tensor | None = None, duplicate_groups: Tensor | None = None,
                split: str | None = None) -> PersonalLosses:
+        """Loss pha 2 (personal): BCE có cân bằng theo khoảng cách + loss nhất quán operator."""
         if output.gains is None:
             raise ValueError("Personal loss requires full personalization")
         if (identities is None) != (duplicate_groups is None):

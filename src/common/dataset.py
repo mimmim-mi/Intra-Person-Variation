@@ -1,4 +1,7 @@
-"""Strict NPZ contract and persistent, identity-disjoint verification trials."""
+"""Định dạng NPZ nghiêm ngặt và trial xác thực tách theo danh tính cho pipeline M2-Learned.
+
+Thuộc pipeline M2-Learned CŨ (trước ITO-Net), chỉ chạy trên dữ liệu tổng hợp; không thuộc Model 2 cuối cùng (V2) và không có trong báo cáo.
+"""
 import hashlib
 import json
 from dataclasses import dataclass
@@ -10,6 +13,7 @@ from torch.utils.data import Dataset
 
 @dataclass
 class Embeddings:
+    """Bộ embedding [N, 512] float32 kèm danh tính và mã mẫu; kiểm tra hợp lệ khi tạo."""
     x: np.ndarray
     identities: np.ndarray
     samples: np.ndarray
@@ -41,6 +45,7 @@ class Embeddings:
 
 
 def split_identities(data, seed=42, ratios=(0.6, 0.2, 0.2)):
+    """Chia danh tính ngẫu nhiên theo tỷ lệ 60/20/20 (seed 42)."""
     ids = np.unique(data.identities)
     if len(ids) < 6 or len(ratios) != 3 or min(ratios) <= 0 or not np.isclose(sum(ratios), 1):
         raise ValueError("Need >=6 identities and three positive ratios summing to 1")
@@ -55,6 +60,7 @@ def split_identities(data, seed=42, ratios=(0.6, 0.2, 0.2)):
 
 
 def validate_split(data, split):
+    """Kiểm tra ba tập có ít nhất 2 danh tính mỗi tập và không giao nhau."""
     groups = [set(split[k]) for k in ('train', 'validation', 'test')]
     if any(len(g) < 2 for g in groups) or any(groups[i] & groups[j] for i in range(3) for j in range(i)):
         raise ValueError("Splits must contain >=2 identities each and be disjoint")
@@ -98,6 +104,7 @@ def make_trials(data, identities, sizes=(2, 3, 5, 10), per_size=200, seed=42, se
 
 
 class EpisodeDataset(Dataset):
+    """Dataset PyTorch trả về (enrollment, probe, nhãn) cho từng trial, chỉ trên danh tính cho phép."""
     def __init__(self, data, trials, allowed_identities):
         self.data, self.trials = data, trials
         index = {s: i for i, s in enumerate(data.samples)}

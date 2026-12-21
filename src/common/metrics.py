@@ -1,8 +1,15 @@
+"""Metric xác thực cơ bản: ROC-AUC, EER, TAR tại FAR cố định (báo cáo mục 4.4)."""
 import numpy as np
 from sklearn.metrics import roc_auc_score, roc_curve
 
 
 def verification_metrics(labels, scores):
+    """Tính AUC, EER và TAR tại FAR 1% / 0,1% từ nhãn và điểm.
+
+    EER: nội suy tuyến tính giữa hai điểm ROC kề nhau nơi FAR - FRR đổi dấu.
+    TAR@FAR: TAR lớn nhất trong các điểm ROC có FAR <= mục tiêu.
+    far_resolution = 1 / số impostor: FAR nhỏ nhất có thể phân biệt (mục 4.5.3).
+    """
     labels, scores = np.asarray(labels), np.asarray(scores)
     positives, negatives = int((labels == 1).sum()), int((labels == 0).sum())
     if not positives or not negatives:

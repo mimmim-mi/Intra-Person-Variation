@@ -1,4 +1,7 @@
-﻿"""B0/P0/P and K1-K3 on fixed validation trials."""
+﻿"""Kiểm định giả thuyết K1 - K3 của ITO-Net (B0 / P0 / P) trên trial validation cố định.
+
+Thuộc hướng KHẢO SÁT ITO-Net / ITO-Residual (báo cáo mục 3.4.1 - 3.4.2), không thuộc Model 2 cuối cùng (V2).
+"""
 
 from collections import defaultdict
 
@@ -15,20 +18,24 @@ K1_CELLS = {(3, 2), (3, 3), (5, 2), (5, 3)}
 
 
 def _primary(row):
+    """Trial thuộc các ô chính (nhiều ảnh mỗi bên) dùng cho K1."""
     return (len(row["a"]), len(row["b"])) in K1_CELLS
 
 
 def _cluster(cache, row):
+    """Danh tính probe của trial (đơn vị bootstrap)."""
     return str(cache.identity_ids[row["b"][0]])
 
 
 def _difference(y, a, b, clusters, ci):
+    """CI 95% của hiệu AUC giữa hai bộ điểm, bootstrap theo danh tính probe."""
     if len(np.unique(y)) < 2:
         return None
     return paired_interval(clusters, auc_difference(y, a, b), **ci)
 
 
 def _groups(rows):
+    """Gom trial theo kích thước (n_A, n_B)."""
     cells = defaultdict(list)
     for row in rows:
         cells[len(row["a"]), len(row["b"])].append(row)
@@ -36,10 +43,12 @@ def _groups(rows):
 
 
 def _positive_ci(result):
+    """True nếu cận dưới của CI 95% lớn hơn 0."""
     return result is not None and result["ci95"][0] is not None and result["ci95"][0] > 0
 
 
 def _score(cache, model, manifest, batch_size, full):
+    """Chấm điểm mọi trial bằng mô hình (và B0) theo lô."""
     records = []
     for (na, nb), trials in _groups(manifest["trials"]).items():
         for start in range(0, len(trials), batch_size):
@@ -62,6 +71,7 @@ def _score(cache, model, manifest, batch_size, full):
 
 
 def _comparison(records, ci):
+    """So sánh B0, P0, P trên cùng trial: metric và hiệu có CI."""
     labels = np.array([r["label"] for r in records])
     scores = {key: np.array([r[key] for r in records]) for key in ("b0", "p0", "p") if key in records[0]}
     metrics = {key: _metrics(labels, values) for key, values in scores.items()}
@@ -84,6 +94,7 @@ def _comparison(records, ci):
 
 
 def k1(records, ci):
+    """K1: trên các ô chính, P phải hơn P0 với CI dương."""
     rows = [row for row in records if row["primary"]]
     if not rows or len({r["label"] for r in rows}) < 2:
         return dict(status="INSUFFICIENT_PRIMARY_TRIALS")
@@ -102,6 +113,7 @@ def k1(records, ci):
 
 
 def _controls(cache, model, manifest, *, ci, swap_per_cell, duplicate_margin):
+    """Các đối chứng hoán đổi bộ nhớ (K2/K3): thay bộ nhớ bằng bộ nhớ khớp của danh tính khác."""
     matcher = MemoryMatcher(cache, model, manifest["identities"], seed=ci["seed"])
     attempts, eligible, observations, clusters, labels, evidence = 0, 0, [], [], [], []
     rng = np.random.default_rng(ci["seed"])
@@ -165,6 +177,7 @@ def _controls(cache, model, manifest, *, ci, swap_per_cell, duplicate_margin):
 @torch.inference_mode()
 def research_validation(cache, manifests, identities, *, model=None, batch_size=64,
                         replicates=2000, seed=42, swap_per_cell=100, duplicate_margin=.001, full=True):
+    """Chạy toàn bộ đánh giá nghiên cứu cho các manifest và trả về báo cáo."""
     if min(batch_size, replicates) < 1 or swap_per_cell < 0:
         raise ValueError("Invalid research validation configuration")
     ci = dict(replicates=replicates, seed=seed)

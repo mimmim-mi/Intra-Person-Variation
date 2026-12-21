@@ -1,4 +1,7 @@
-﻿"""Population training objective and collapse diagnostics."""
+﻿"""Loss pha population của ITO-Net và chỉ số phát hiện sụp biểu diễn (collapse).
+
+Thuộc hướng KHẢO SÁT ITO-Net / ITO-Residual (báo cáo mục 3.4.1 - 3.4.2), không thuộc Model 2 cuối cùng (V2).
+"""
 
 from dataclasses import dataclass
 from collections.abc import Iterable
@@ -27,6 +30,7 @@ class PopulationLossConfig:
 
 @dataclass(frozen=True)
 class PopulationLosses:
+    """Các thành phần loss population: tổng, BCE, và các regularizer."""
     total: Tensor
     population: Tensor
     verification: Tensor
@@ -40,10 +44,12 @@ class PopulationLosses:
 
 
 def _mean_valid(values: Tensor, mask: Tensor) -> Tensor:
+    """Trung bình trên các vị trí hợp lệ."""
     return values.masked_fill(~mask, 0).sum() / mask.sum().clamp_min(1)
 
 
 def _variance_statistics(state: Tensor, identities: Tensor, config: PopulationLossConfig):
+    """Covariance của trạng thái và tỷ lệ phương sai within / total theo danh tính."""
     centered = state - state.mean(0)
     covariance = centered.T @ centered / max(len(state) - 1, 1)
     pairs = torch.triu_indices(len(state), len(state), offset=1, device=state.device)
@@ -56,7 +62,7 @@ def _variance_statistics(state: Tensor, identities: Tensor, config: PopulationLo
 def population_loss(sources: SourceStates, identities: Tensor, score: Tensor, labels: Tensor,
                     same_cost: Tensor, same_mask: Tensor,
                     config: PopulationLossConfig = PopulationLossConfig()) -> PopulationLosses:
-    """same_cost contains normalized costs for directed same-ID pairs without self-pairs."""
+    """BCE trên điểm population + regularizer phương sai, hiệp phương sai và chi phí cùng danh tính."""
     covariance, ratio = _variance_statistics(sources.state, identities, config)
     diagonal = covariance.diagonal()
     std = (diagonal + config.variance_epsilon).sqrt()
@@ -78,6 +84,7 @@ def population_loss(sources: SourceStates, identities: Tensor, score: Tensor, la
 @torch.no_grad()
 def collapse_diagnostics(sources: SourceStates, identities: Tensor,
                          config: PopulationLossConfig = PopulationLossConfig()) -> dict[str, Tensor]:
+    """Các chỉ số cảnh báo biểu diễn bị sụp (phương sai quá nhỏ, tỷ lệ within quá lớn)."""
     covariance, ratio = _variance_statistics(sources.state, identities, config)
     spectrum = torch.linalg.eigvalsh(covariance).clamp_min(0)
     mass = spectrum.sum()
@@ -90,5 +97,6 @@ def collapse_diagnostics(sources: SourceStates, identities: Tensor,
 
 @torch.no_grad()
 def gradient_norm(parameters: Iterable[nn.Parameter]) -> Tensor:
+    """Chuẩn L2 của toàn bộ gradient của một nhóm tham số."""
     norms = [parameter.grad.norm() for parameter in parameters if parameter.grad is not None]
     return torch.stack(norms).norm() if norms else torch.zeros(())

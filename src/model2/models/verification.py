@@ -1,4 +1,7 @@
-"""Population verification score and reusable cross-relation intermediates."""
+"""Điểm xác thực population và các đại lượng trung gian dùng lại cho nhánh cá nhân của ITO-Net.
+
+Thuộc hướng KHẢO SÁT ITO-Net / ITO-Residual (báo cáo mục 3.4.1 - 3.4.2), không thuộc Model 2 cuối cùng (V2).
+"""
 
 import math
 from dataclasses import dataclass, replace
@@ -14,6 +17,7 @@ from .population import PopulationCache, PopulationRelations, population_relatio
 
 
 def normalized_population_cost(pairs: PopulationRelations, stats: EvidenceStats) -> Tensor:
+    """Chi phí ridge chia cho (||r||^2 + epsilon^2) để không phụ thuộc độ lớn quan hệ."""
     epsilon = stats.epsilon_squared.detach()
     squared = pairs.relation.square().sum(-1)
     normalized = (pairs.cost + epsilon * stats.mean_population_cost.detach()) / (squared + epsilon)
@@ -30,6 +34,7 @@ class PopulationHeadConfig:
 
 @dataclass(frozen=True)
 class PopulationScore:
+    """Năng lượng, điểm population và các trọng số cặp."""
     energy: Tensor
     score: Tensor
     pair_cost: Tensor  # Symmetric normalized cost [E, A, B]
@@ -79,6 +84,7 @@ def population_energy(cache, a, b, a_mask, b_mask, stats, evidence, temperature,
 
 
 class PopulationHead(nn.Module):
+    """Biến năng lượng population thành logit với nhiệt độ và hệ số chệch học được."""
     def __init__(self, config: PopulationHeadConfig = PopulationHeadConfig()):
         super().__init__()
         if not math.isfinite(config.pseudo_weight) or config.pseudo_weight <= 0:
@@ -126,6 +132,7 @@ class PopulationHead(nn.Module):
 
 @dataclass(frozen=True)
 class GainTerms:
+    """Hai thành phần gain cá nhân: chéo (cross) và nội tập (within)."""
     cross: Tensor
     within: Tensor
     cross_ab: Tensor  # Tcr(A -> B), before gamma
@@ -143,7 +150,7 @@ class GainTerms:
 
 def internal_gain(pairs: PopulationRelations, gram: Tensor, operator: Tensor,
                   stats: EvidenceStats) -> Tensor:
-    """One factor per source and memory. Only operator carries B gradients."""
+    """Mức giảm chi phí khi dùng operator cá nhân thay operator population."""
     relation, rhs = pairs.relation.detach(), pairs.rhs.detach()
     factor = ridge.operator_factor(gram.detach(), operator)
     personal = ridge.ridge_cost(factor.unsqueeze(-3), operator.unsqueeze(-3),
@@ -153,6 +160,7 @@ def internal_gain(pairs: PopulationRelations, gram: Tensor, operator: Tensor,
 
 @torch.no_grad()
 def cross_weights(population: PopulationScore, temperature: Tensor) -> Tensor:
+    """Trọng số cho các cặp chéo A-B theo điểm population."""
     weight = population.pair_weight
     positive = (weight > 0) & population.mask
     logits = torch.where(positive, weight, 1).log() - population.pair_cost / temperature
@@ -165,6 +173,7 @@ def cross_weights(population: PopulationScore, temperature: Tensor) -> Tensor:
 @torch.no_grad()
 def within_weights(pairs: PopulationRelations, evidence: SetEvidence,
                    stats: EvidenceStats) -> Tensor:
+    """Trọng số cho các cặp trong cùng tập theo evidence."""
     u = evidence.image_weights
     weight = u[..., None] * u[:, None] * relation_weight(pairs.relation.square().sum(-1), stats)
     weight = weight.masked_fill(~pairs.mask, 0)
@@ -181,6 +190,7 @@ class VerificationConfig:
 
 
 class VerificationHead(nn.Module):
+    """Kết hợp logit population với gain cá nhân thành logit cuối."""
     def __init__(self, config: VerificationConfig = VerificationConfig()):
         super().__init__()
         if not all(map(math.isfinite, (config.personal_scale, config.personal_bias))):

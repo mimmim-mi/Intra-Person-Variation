@@ -1,4 +1,5 @@
-﻿import io
+﻿"""Kiểm thử đọc PKL không thực thi pickle, AUC có trọng số khớp sklearn, paired_interval, và đánh giá nghiên cứu."""
+import io
 import json
 import pickle
 

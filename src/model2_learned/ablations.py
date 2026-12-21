@@ -1,4 +1,7 @@
-"""Train each variant independently against one persistent trial protocol."""
+"""Huấn luyện độc lập từng biến thể M2-Learned trên cùng một giao thức trial.
+
+Thuộc pipeline M2-Learned CŨ (trước ITO-Net), chỉ chạy trên dữ liệu tổng hợp; không thuộc Model 2 cuối cùng (V2) và không có trong báo cáo.
+"""
 import argparse
 from pathlib import Path
 
@@ -11,6 +14,7 @@ from .evaluate import evaluate
 
 
 def main():
+    """Chạy lần lượt các biến thể và ghi kết quả."""
     parser = argparse.ArgumentParser()
     parser.add_argument('--config', default='configs/model2.yaml')
     parser.add_argument('--variants', nargs='+', choices=[*VARIANTS, 'M2-fixed-vs-learned'], default=list(VARIANTS))

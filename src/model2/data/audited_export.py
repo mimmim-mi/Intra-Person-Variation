@@ -1,4 +1,8 @@
-﻿"""Read the pinned Model 1 export as data, without running pickle reducers."""
+﻿"""Đọc file embedding gốc của Model 1 như DỮ LIỆU THUẦN, không thực thi pickle.
+
+File PKL được duyệt bằng pickletools (chỉ đọc mã lệnh), lấy ra tên danh tính,
+tên ảnh và buffer float32. Kiểm tra SHA-256, đúng 921 danh tính và 180.600 ảnh.
+"""
 
 import hashlib
 import pickletools
@@ -23,6 +27,7 @@ def load_audited_export(path):
 
 
 def _read_buffers(stream, *, expected_identities=921, expected_images=180600):
+    """Duyệt mã lệnh pickle, ghép (danh tính, tên ảnh, ma trận [n, 512]) và kiểm tra số lượng."""
     identities, images, arrays = [], [], []
     identity, names, buffer = None, [], None
     integers = []

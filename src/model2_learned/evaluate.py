@@ -1,3 +1,7 @@
+"""Đánh giá checkpoint M2-Learned trên một split.
+
+Thuộc pipeline M2-Learned CŨ (trước ITO-Net), chỉ chạy trên dữ liệu tổng hợp; không thuộc Model 2 cuối cùng (V2) và không có trong báo cáo.
+"""
 import argparse
 import os
 import tempfile
@@ -19,6 +23,7 @@ from .train import load_checkpoint, predict
 
 
 def evaluate(checkpoint_path, data_path, output, split_name='test', device='cpu'):
+    """Nạp checkpoint, chấm điểm split và ghi metric."""
     model, checkpoint = load_checkpoint(checkpoint_path, device)
     torch.set_num_threads(checkpoint['config'].get('threads', 1))
     data = Embeddings.load(data_path)
@@ -68,6 +73,7 @@ def evaluate(checkpoint_path, data_path, output, split_name='test', device='cpu'
 
 
 def main():
+    """Điểm vào dòng lệnh."""
     parser = argparse.ArgumentParser()
     parser.add_argument('--checkpoint', required=True)
     parser.add_argument('--data', required=True)

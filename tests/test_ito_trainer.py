@@ -1,4 +1,5 @@
-﻿import copy
+﻿"""Kiểm thử trainer ITO-Net: nhóm optimizer, lịch LR, đóng băng theo pha, resume chính xác, checkpoint, rollback, gate."""
+import copy
 import json
 import os
 import subprocess

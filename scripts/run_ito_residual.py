@@ -1,4 +1,14 @@
-"""Real-data ITO-Residual pilot on the authorized train and validation split."""
+"""Pilot ITO-Residual trên dữ liệu thật (train + validation đã cấp quyền) - báo cáo mục 3.4.2, 4.8.2.
+
+Hướng KHẢO SÁT, không thuộc pipeline Model 2 cuối cùng (V2).
+
+Các gate đăng ký trước:
+  R01: phép chiếu không được làm AUC giảm quá ngưỡng cho phép.
+  R02: sau huấn luyện population, lỗi tái tạo genuine phải giảm và thấp hơn
+       impostor (gate này THẤT BẠI trong thực nghiệm).
+  R03: huấn luyện personal (chỉ chạy dạng khám phá nếu R02 thất bại).
+File này cũng cung cấp publish(), batches(), collect() cho các script khác.
+"""
 
 import argparse
 import json
@@ -24,12 +34,14 @@ from model2.train.monitoring import RidgeMonitor
 
 
 def publish(path, value):
+    """Ghi JSON nguyên tử: ghi file tạm rồi đổi tên, tránh file hỏng khi bị ngắt giữa chừng."""
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(value, allow_nan=False, indent=2), encoding="utf-8")
     temporary.replace(path)
 
 
 def batches(cache, manifest, size=128):
+    """Duyệt manifest theo lô cùng kích thước (n_A, n_B), trả về tensor đầu vào cho mô hình."""
     for cell, trials in _groups(manifest["trials"]).items():
         for start in range(0, len(trials), size):
             rows = trials[start:start+size]
@@ -40,6 +52,7 @@ def batches(cache, manifest, size=128):
 
 @torch.no_grad()
 def geometry(model, cache, manifest, identities):
+    """Gate R02: chi phí tái tạo trung bình của genuine và impostor, độ điều kiện của dictionary."""
     values, labels = [], []
     for _, rows, args in batches(cache, manifest):
         out = model(*args, mode="population").population
@@ -56,6 +69,7 @@ def geometry(model, cache, manifest, identities):
 
 @torch.no_grad()
 def representation_report(model, cache, manifest):
+    """Gate R01: AUC của cosine trên embedding gốc và sau phép chiếu."""
     ids = manifest["identities"]
     subset = np.flatnonzero(np.isin(cache.identity_ids, ids))
     x = cache.embeddings[subset]
@@ -73,6 +87,7 @@ def representation_report(model, cache, manifest):
 
 @torch.no_grad()
 def collect(model, cache, manifest, full):
+    """Chạy mô hình trên manifest và trả về bản ghi từng trial (B0, correction, evidence, ...)."""
     records = []
     for (na, nb), rows, args in batches(cache, manifest):
         out = model(*args, mode="full" if full else "population")
@@ -89,6 +104,7 @@ def collect(model, cache, manifest, full):
 
 
 def fit_controls(model, records):
+    """Fit hệ số hiệu chỉnh affine cho B0 và các bộ điều khiển trên trial train (LBFGS, BCE)."""
     static = torch.tensor([r["b0"] for r in records])
     labels = torch.tensor([r["label"] for r in records], dtype=torch.float32)
     affine = torch.nn.Parameter(torch.tensor([10., -5.]))
@@ -125,10 +141,12 @@ def fit_controls(model, records):
 
 
 def feature_tensor(records, key):
+    """Lấy một trường của bản ghi trial thành tensor [T, k]."""
     return torch.tensor([r[key] for r in records]).reshape(len(records), -1)
 
 
 def train_stage(model, data, cfg, stage, store, keys, root, state=None, controls=None):
+    """Huấn luyện một giai đoạn (population hoặc personal) bằng AdamW, lưu checkpoint theo mốc."""
     sampler = EpisodeSampler(data.cache, data.split["train"], seed=cfg["seed"], **cfg["sampler"])
     _, identities = np.unique(data.cache.identity_ids, return_inverse=True)
     model.set_stage(stage)
@@ -198,6 +216,7 @@ def train_stage(model, data, cfg, stage, store, keys, root, state=None, controls
 
 
 def main():
+    """Chạy R01 -> population + R02 -> hiệu chỉnh -> personal -> báo cáo."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("configs/ito_residual.yaml"))
     parser.add_argument("--resume", type=Path)

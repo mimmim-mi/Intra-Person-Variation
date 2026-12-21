@@ -1,4 +1,8 @@
-﻿"""Benchmark actual CPU trainer steps on an isolated in-memory fixture."""
+﻿"""Đo tốc độ các bước huấn luyện ITO-Net trên CPU với dữ liệu giả lập trong bộ nhớ.
+
+Hướng KHẢO SÁT (đo hiệu năng phần mềm), không dùng dữ liệu thật.
+So sánh 4/6/8/10/16 luồng, ghi JSON/CSV.
+"""
 
 import argparse
 import csv
@@ -35,6 +39,7 @@ THREADS = (4, 6, 8, 10, 16)
 
 
 def timed(obj, name, counters, key):
+    """Bọc một phương thức để cộng dồn thời gian chạy vào bộ đếm."""
     original = getattr(obj, name)
 
     @wraps(original)
@@ -48,6 +53,7 @@ def timed(obj, name, counters, key):
 
 
 def run_steps(trainer, count):
+    """Chạy count bước huấn luyện và trả về thời gian từng bước."""
     times = []
     for _ in range(count):
         start = perf_counter()
@@ -59,6 +65,7 @@ def run_steps(trainer, count):
 
 
 def benchmark_b0(cfg, output):
+    """Đo thời gian tính điểm B0 trên manifest giả lập."""
     data = fixture_data(cfg)
     grouped = defaultdict(list)
     for manifest in data.validation:
@@ -83,6 +90,7 @@ def benchmark_b0(cfg, output):
 
 
 def profile(trainer, checkpoint, count):
+    """Đo thời gian từng thành phần (lấy mẫu, forward, backward, ...) từ một checkpoint."""
     trainer._restore(read_checkpoint(checkpoint))
     run_steps(trainer, 3)
     names = ("data_sampling", "forward", "backward", "optimizer", "ridge", "dictionary",
@@ -108,6 +116,7 @@ def profile(trainer, checkpoint, count):
 
 
 def worker(args):
+    """Tiến trình con: đo một tổ hợp (pha, số luồng, số bước)."""
     cfg = load_config(args.config)
     phase, threads, count, stage = args.worker
     threads, count = int(threads), int(count)
@@ -149,6 +158,7 @@ def worker(args):
 
 
 def main():
+    """Điểm vào dòng lệnh của benchmark."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=ROOT / "configs/benchmark.yaml")
     parser.add_argument("--output", type=Path, default=ROOT / "results/benchmark")

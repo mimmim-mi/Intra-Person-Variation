@@ -1,4 +1,7 @@
-"""Export actual ITO-Residual metrics, intervention results and progress figures."""
+"""Xuất metric, kết quả can thiệp và biểu đồ tiến trình của ITO-Residual (báo cáo mục 4.8.2).
+
+Hướng KHẢO SÁT, không thuộc pipeline Model 2 cuối cùng (V2).
+"""
 
 import argparse
 import xml.etree.ElementTree as ET
@@ -25,6 +28,7 @@ OLD = Path("results/pilot/phase1")
 
 
 def static_records(cache, manifest):
+    """Điểm B0 (cosine tĩnh) cho mọi trial của manifest, kèm thông tin ô và nhãn."""
     rows = []
     from model2.models.residual import static_cosine
     for (na, nb), trials, args in batches(cache, manifest, 512):
@@ -39,6 +43,7 @@ def static_records(cache, manifest):
 
 
 def legacy_scores(model, cache, inverse, manifest):
+    """Điểm của ITO-Net cũ trên cùng manifest để đối chiếu."""
     stats = model.evidence_ema.snapshot()
     values = []
     for trials in _groups(manifest["trials"]).values():
@@ -54,10 +59,12 @@ def legacy_scores(model, cache, inverse, manifest):
 
 
 def decisions(values, metric, far=".001"):
+    """Quyết định chấp nhận tại ngưỡng FAR cho trước lấy từ metric."""
     return apply_threshold(values, metric["operating"][str(float(far))]["threshold"])
 
 
 def paired(y, first, second, probes, m1, m2):
+    """So sánh cặp hai hệ: CI 95% của hiệu AUC và hiệu TAR, bootstrap theo danh tính probe."""
     first_decision, second_decision = decisions(first, m1), decisions(second, m2)
     changed = first_decision.astype(float) - second_decision
     positive = y == 1
@@ -75,6 +82,7 @@ def paired(y, first, second, probes, m1, m2):
 
 
 def scores_for(records, controls, train_alpha):
+    """Tạo điểm của các hệ (B0, NEW-P0, POP-RES, EVIDENCE-ONLY, ...) từ bản ghi trial."""
     scores = {"B0": np.asarray([r["b0"] for r in records], dtype=np.float32)}
     scores["NEW-P0"] = scores["B0"].copy()
     if controls is not None:
@@ -86,6 +94,7 @@ def scores_for(records, controls, train_alpha):
 
 
 def add_metrics(records, scores, manifest, historical):
+    """Tính metric cho từng nhóm (overall, từng ô, hard, random) và so sánh cặp."""
     y, probes, cells, kinds = (np.asarray([r[k] for r in records]) for k in ("label", "probe", "cell", "kind"))
     groups = dict(overall=np.ones(len(y), dtype=bool))
     groups.update({cell: cells == cell for cell in sorted(set(cells))})
@@ -154,11 +163,13 @@ def add_metrics(records, scores, manifest, historical):
 
 
 def roc_auc_score(y, scores):
+    """ROC-AUC dưới dạng float."""
     from sklearn.metrics import roc_auc_score as compute
     return float(compute(y, scores))
 
 
 def plot_history(root):
+    """Vẽ đường loss và gradient theo bước huấn luyện."""
     fig, axes = plt.subplots(3, 1, figsize=(9, 9))
 
     def trend(ax, steps, values, label):
@@ -192,6 +203,7 @@ def plot_history(root):
 
 
 def plot_metrics(root, payload):
+    """Vẽ biểu đồ AUC / TAR tổng hợp cho mỗi giao thức."""
     fig, axes = plt.subplots(1, 2, figsize=(11, 4))
     for i, (protocol, report) in enumerate(payload.items()):
         metrics = report["groups"]["overall"]
@@ -208,11 +220,13 @@ def plot_metrics(root, payload):
 
 
 def monitoring_snapshots(root):
+    """Đọc các ảnh chụp metric theo dõi trong quá trình huấn luyện personal."""
     return [json.loads(path.read_text()) for path in sorted((root / "monitoring").glob("personal-*/metrics.json"))
             if path.parent.name != "personal-00000"]
 
 
 def plot_milestones(root):
+    """Vẽ metric theo dõi tại các mốc huấn luyện."""
     snapshots = monitoring_snapshots(root)
     if not snapshots:
         return
@@ -235,6 +249,7 @@ def plot_milestones(root):
 
 
 def write_document(root, payload, model, selected, cfg):
+    """Ghi báo cáo Markdown tóm tắt ITO-Residual."""
     r01, r02 = (json.loads((root / f"{name}.json").read_text()) for name in ("r01", "r02"))
     checks = ", ".join(f"{key} {'PASS' if passed else 'FAIL'}" for key, passed in r02["checks"].items())
     network = ITOResidual() if model is None else model
@@ -350,6 +365,7 @@ def write_document(root, payload, model, selected, cfg):
 @threadpool_limits.wrap(limits=1, user_api="blas")
 @torch.inference_mode()
 def report(root, data, model=None, cfg=None, controls=None, *, monitoring=False, step=None):
+    """Điểm vào: tính toàn bộ metric và hình, ghi results/ito_residual/."""
     manifests = data.light_validation if monitoring else data.validation
     for manifest in manifests:
         validate_protocol(data.cache, manifest, data.split["validation"], split="validation")

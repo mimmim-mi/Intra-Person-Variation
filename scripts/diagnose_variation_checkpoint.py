@@ -1,4 +1,7 @@
-﻿"""Read-only T10 checkpoint diagnostics. Backpropagation measures gradients without updating weights."""
+﻿"""Chẩn đoán chỉ đọc checkpoint ITO-Residual (T10). Lan truyền ngược chỉ để đo gradient, không cập nhật trọng số.
+
+Hướng KHẢO SÁT, không thuộc pipeline Model 2 cuối cùng (V2).
+"""
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -16,10 +19,12 @@ CHECK = Path("results/ito_residual/checkpoints")
 
 
 def quantile(x):
+    """Các phân vị 0, 5, 50, 95, 99, 100%."""
     return np.quantile(x, [0,.05,.5,.95,.99,1]).tolist()
 
 
 def load(path):
+    """Nạp ITO-Residual từ checkpoint ở chế độ eval."""
     model = ITOResidual()
     model.load_state_dict(read_checkpoint(path)["model"])
     return model.eval()
@@ -27,6 +32,7 @@ def load(path):
 
 @torch.no_grad()
 def inspect(data, model, alpha):
+    """Thu các đại lượng trung gian (cross_gain, within_gain, gain, correction) và độ lệch của operator cá nhân so với operator population, theo ô và nhãn."""
     columns = defaultdict(lambda: defaultdict(list))
     for manifest in data.light_validation:
         for (a,b), rows, args in batches(data.cache,manifest):
@@ -54,6 +60,7 @@ def inspect(data, model, alpha):
 
 
 def gradients(data, model, alpha, cfg):
+    """Đo gradient của loss personal trên vài batch train (không gọi optimizer)."""
     sampler=EpisodeSampler(data.cache,data.split["train"],seed=42,**cfg["sampler"])
     _, ids=np.unique(data.cache.identity_ids,return_inverse=True)
     model.train()
@@ -87,6 +94,7 @@ def gradients(data, model, alpha, cfg):
 
 @torch.no_grad()
 def reconstruction(data, model, epsilon, prior):
+    """So sánh lỗi tái tạo genuine và impostor với epsilon và prior cho trước."""
     manifest=next(m for m in data.light_validation if m["protocol"]=="model1")
     out=defaultdict(list)
     stats=model.evidence_ema.snapshot()
@@ -104,6 +112,7 @@ def reconstruction(data, model, epsilon, prior):
 
 
 def main():
+    """Chạy các chẩn đoán và ghi kết quả."""
     torch.manual_seed(42)
     torch.set_num_threads(6)
     ROOT.mkdir(parents=True,exist_ok=True)

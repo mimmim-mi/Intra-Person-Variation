@@ -1,4 +1,7 @@
-﻿"""Weighted Set Transformer memory and bounded personal operator."""
+﻿"""Bộ nhớ cá nhân (Set Transformer có trọng số) và personal operator có chặn biên.
+
+Thuộc hướng KHẢO SÁT ITO-Net / ITO-Residual (báo cáo mục 3.4.1 - 3.4.2), không thuộc Model 2 cuối cùng (V2).
+"""
 
 import torch
 from torch import Tensor, nn
@@ -6,15 +9,18 @@ from torch.nn import functional as F
 
 
 def _key_bias(weights: Tensor, mask: Tensor, queries: int) -> Tensor:
+    """Bias attention từ log trọng số ảnh; vị trí bị che nhận -vô cực."""
     log_weight = torch.where(mask, weights, 1).log().masked_fill(~mask, -torch.inf)
     return log_weight.repeat_interleave(4, dim=0)[:, None].expand(-1, queries, -1)
 
 
 def _feedforward() -> nn.Sequential:
+    """Khối MLP 128 -> 256 -> 128 với GELU."""
     return nn.Sequential(nn.Linear(128, 256), nn.GELU(), nn.Linear(256, 128))
 
 
 class SelfAttentionBlock(nn.Module):
+    """Khối self-attention tiền chuẩn hóa có bias theo trọng số evidence."""
     def __init__(self):
         super().__init__()
         self.attention_norm = nn.LayerNorm(128)
@@ -31,6 +37,7 @@ class SelfAttentionBlock(nn.Module):
 
 
 class PoolingAttention(nn.Module):
+    """Gộp tập token thành 4 vector bằng attention với 4 seed học được."""
     def __init__(self):
         super().__init__()
         self.seeds = nn.Parameter(torch.empty(4, 128))
@@ -50,6 +57,7 @@ class PoolingAttention(nn.Module):
 
 
 class PersonalMemory(nn.Module):
+    """Bộ nhớ cá nhân: 2 khối self-attention rồi pooling, đầu ra [E, 4, 128]."""
     def __init__(self):
         super().__init__()
         self.sab1 = SelfAttentionBlock()
@@ -84,6 +92,7 @@ class PersonalMemory(nn.Module):
 
 def bounded_residual(raw: Tensor) -> Tensor:
     # Scale before taking the norm so large finite FP32 inputs retain direction.
+    """Chặn độ lớn của phần dư operator để operator cá nhân không đi quá xa operator population."""
     magnitude = raw.detach().abs().amax(dim=(-2, -1), keepdim=True).clamp_min(1)
     scaled = raw / magnitude
     direction_norm = torch.linalg.vector_norm(scaled, dim=(-2, -1), keepdim=True)
@@ -96,6 +105,7 @@ def bounded_residual(raw: Tensor) -> Tensor:
 
 
 class PersonalOperator(nn.Module):
+    """Sinh operator cá nhân [.., 32, 8] từ trạng thái, bộ nhớ và operator population."""
     def __init__(self):
         super().__init__()
         self.hidden = nn.Linear(768, 512)

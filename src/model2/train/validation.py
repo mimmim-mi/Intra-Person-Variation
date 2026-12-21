@@ -1,4 +1,8 @@
-﻿"""Fixed-manifest validation of ITO-Net and B0 on exactly the same trials."""
+﻿"""Tính metric trên manifest cố định và đánh giá ITO-Net trên cùng trial với B0.
+
+_metrics() được pipeline cuối cùng dùng lại để tính AUC, EER, TAR@FAR và ngưỡng.
+Lớp Validation chỉ phục vụ hướng khảo sát ITO-Net.
+"""
 
 from collections import defaultdict
 
@@ -10,6 +14,13 @@ from model2.eval.protocols import apply_threshold, validation_far_threshold, val
 
 
 def _metrics(labels, scores):
+    """Toàn bộ metric xác thực cho một bộ điểm.
+
+    Trả về AUC, EER, TAR tại FAR 1% và 0,1% (từ đường ROC), và mục "operating":
+    với FAR 1% và 0,1%, ngưỡng thực tế (validation_far_threshold trên chính bộ
+    điểm này) cùng TAR/FAR đạt được. "operating"["0.001"] là cách tính
+    "TAR tại cùng FAR" của báo cáo (mục 4.5.2).
+    """
     labels, scores = np.asarray(labels), np.asarray(scores)
     result = verification_metrics(labels, scores)
     result["roc_tar"] = {str(far): result.get(f"tar_at_far_{far:g}") for far in (0.01, 0.001)}
@@ -24,6 +35,7 @@ def _metrics(labels, scores):
 
 
 class Validation:
+    """Đánh giá ITO-Net và B0 trên cùng manifest validation (hướng khảo sát)."""
     def __init__(self, cache, manifests, identities, *, batch_size=64):
         self.cache, self.manifests, self.batch_size = cache, tuple(manifests), batch_size
         if batch_size < 1 or not self.manifests or len({m["protocol"] for m in self.manifests}) != len(self.manifests):

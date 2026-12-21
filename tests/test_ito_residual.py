@@ -1,3 +1,4 @@
+"""Kiểm thử ITO-Residual: B0 tĩnh đóng băng, hiệu chỉnh bị chặn, đối xứng, singleton, resume checkpoint."""
 import pytest
 import torch
 from torch.nn.functional import cosine_similarity, normalize

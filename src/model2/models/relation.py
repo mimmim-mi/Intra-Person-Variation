@@ -1,4 +1,7 @@
-﻿"""Directed relation tokens from detached population state and ridge factors."""
+﻿"""Token quan hệ có hướng từ trạng thái population (đã tách gradient) và nhân tử ridge.
+
+Thuộc hướng KHẢO SÁT ITO-Net / ITO-Residual (báo cáo mục 3.4.1 - 3.4.2), không thuộc Model 2 cuối cùng (V2).
+"""
 
 from dataclasses import dataclass
 
@@ -14,6 +17,7 @@ from .verification import normalized_population_cost
 
 @dataclass(frozen=True)
 class RelationTokens:
+    """Token quan hệ [E, T, 128], đặc trưng thô [E, T, 34] và trọng số."""
     tokens: Tensor  # [E, T, 128]
     features: Tensor  # [E, T, 34]
     weights: Tensor  # [E, T], mean one on valid tokens
@@ -23,6 +27,7 @@ class RelationTokens:
 
 
 class RelationEncoder(nn.Module):
+    """MLP 34 -> 128 mã hóa đặc trưng quan hệ thành token."""
     def __init__(self):
         super().__init__()
         self.hidden = nn.Linear(34, 128)

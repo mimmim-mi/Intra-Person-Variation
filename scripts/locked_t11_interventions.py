@@ -1,4 +1,8 @@
-﻿"""Score geometric counterfactuals at the unchanged GPV train threshold."""
+﻿"""Chấm các phép can thiệp hình học (rotation, swap) của GPV tại ngưỡng train không đổi.
+
+Hướng KHẢO SÁT, không thuộc pipeline Model 2 cuối cùng (V2). Đọc manifest đã lưu ở T11, fit GPV trên train, lấy ngưỡng FAR 0,1% từ điểm
+train, rồi đếm số quyết định thay đổi khi quay hoặc hoán đổi residual.
+"""
 import gzip
 import json
 import time

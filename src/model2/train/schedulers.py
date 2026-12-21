@@ -1,9 +1,13 @@
-﻿"""Iteration-based warmup and cosine scheduling with a rollback multiplier."""
+﻿"""Lịch learning rate: warmup tuyến tính rồi cosine, kèm hệ số giảm khi rollback.
+
+Thuộc hướng KHẢO SÁT ITO-Net (báo cáo mục 3.4.1), không thuộc Model 2 cuối cùng (V2).
+"""
 
 import math
 
 
 class WarmupCosine:
+    """Warmup tuyến tính tới peak, sau đó giảm theo cosine về minimum; nhân thêm multiplier khi rollback."""
     def __init__(self, optimizer, *, peak, minimum, warmup, total):
         if not 0 <= warmup < total or not 0 < minimum <= peak:
             raise ValueError("Invalid warmup, schedule length or learning rates")

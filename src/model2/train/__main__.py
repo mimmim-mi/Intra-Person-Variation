@@ -1,4 +1,7 @@
-﻿"""Windows CPU CLI. Smoke mode constructs its fixture in memory."""
+﻿"""Giao diện dòng lệnh huấn luyện ITO-Net trên CPU Windows: python -m model2.train train|smoke|validate.
+
+Chế độ smoke tự tạo dữ liệu giả lập trong bộ nhớ. Thuộc hướng KHẢO SÁT ITO-Net (báo cáo mục 3.4.1), không thuộc Model 2 cuối cùng (V2).
+"""
 
 import argparse
 import json
@@ -12,6 +15,7 @@ from model2.models.model import ITONet
 
 
 def main(argv=None):
+    """Phân tích tham số dòng lệnh và chạy train, smoke hoặc validate."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("train", "smoke", "validate"))
     parser.add_argument("--config", type=Path, required=True)

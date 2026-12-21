@@ -1,9 +1,13 @@
-﻿"""Phase-gate policy from PDF section 14.3."""
+﻿"""Chính sách chuyển pha / dừng sớm của ITO-Net.
+
+Thuộc hướng KHẢO SÁT ITO-Net (báo cáo mục 3.4.1), không thuộc Model 2 cuối cùng (V2).
+"""
 
 PHASES = ("1", "2a", "2b")
 
 
 def phase_decision(phase, step, cfg, stats, metrics, early, baseline=None):
+    """Quyết định pha hiện tại: tiếp tục, hoàn thành hay dừng, dựa vào số bước, độ ổn định và metric validation."""
     capped = step >= cfg["phases"][phase]["iterations"]
     if cfg["profile"] != "official":
         return "COMPLETE" if capped else None

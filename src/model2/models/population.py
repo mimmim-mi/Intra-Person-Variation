@@ -1,4 +1,7 @@
-﻿"""Population state, dictionary and operator with per-image ridge factors."""
+﻿"""Nhánh Population của ITO-Net: State Adapter, dictionary, operator và hệ số ridge theo từng ảnh.
+
+Thuộc hướng KHẢO SÁT ITO-Net / ITO-Residual (báo cáo mục 3.4.1 - 3.4.2), không thuộc Model 2 cuối cùng (V2).
+"""
 
 from dataclasses import dataclass
 
@@ -11,6 +14,7 @@ from .contracts import SourceStates
 
 
 class StateAdapter(nn.Module):
+    """Ánh xạ embedding 512 chiều sang trạng thái 256 chiều."""
     def __init__(self):
         super().__init__()
         self.linear = nn.Linear(512, 256)
@@ -29,6 +33,7 @@ class StateAdapter(nn.Module):
 
 
 class PopulationDictionary(nn.Module):
+    """Dictionary [256, 32] phụ thuộc trạng thái: phần chung V cộng phần điều chỉnh."""
     def __init__(self):
         super().__init__()
         self.v = nn.Parameter(torch.empty(256, 32))
@@ -46,11 +51,13 @@ class PopulationDictionary(nn.Module):
 
 
 def dictionary_regularizer(dictionary: Tensor) -> Tensor:
+    """Phạt dictionary lệch khỏi trực chuẩn: ||D^T D - I||_F^2 / 32."""
     identity = torch.eye(32, device=dictionary.device, dtype=dictionary.dtype)
     return (dictionary.mT @ dictionary - identity).square().sum(dim=(-2, -1)).mean() / 32
 
 
 class PopulationOperator(nn.Module):
+    """Operator [32, 8] phụ thuộc trạng thái, các cột được chuẩn hóa."""
     def __init__(self):
         super().__init__()
         self.hidden = nn.Linear(256, 256)
@@ -75,6 +82,7 @@ class PopulationCache:
 
 
 class PopulationEncoder(nn.Module):
+    """Gộp State Adapter, dictionary và operator, tính sẵn các nhân tử Cholesky cho từng ảnh."""
     def __init__(self):
         super().__init__()
         self.adapter = StateAdapter()
@@ -94,6 +102,7 @@ class PopulationEncoder(nn.Module):
 
 @dataclass(frozen=True)
 class PopulationRelations:
+    """Quan hệ có hướng nguồn -> đích: vector quan hệ, vế phải ridge, chi phí và mặt nạ."""
     relation: Tensor  # [E, N, M, 256]
     rhs: Tensor  # [E, N, M, 32]
     cost: Tensor  # [E, N, M]

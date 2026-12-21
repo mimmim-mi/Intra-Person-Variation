@@ -1,4 +1,14 @@
-﻿"""Fixed ITO and Model 1-shaped evaluation manifests and validation thresholds."""
+﻿"""Dựng, niêm phong và kiểm tra manifest trial; chọn ngưỡng theo FAR (báo cáo mục 4.3 - 4.5).
+
+Giao thức:
+  * "model1" (3+1): 3 ảnh enrollment, 1 ảnh probe (mục 4.3.1).
+  * "ito": 12 ô (n_A, n_B) với n_A thuộc {1, 2, 3, 5}, n_B thuộc {1, 2, 3} (mục 4.3.2).
+Mỗi genuine trial kèm impostor_per_genuine impostor: nửa đầu là hard (lấy từ 5
+danh tính có centroid gần probe nhất), nửa sau là random (mục 4.3.3).
+
+Manifest được "niêm phong" bằng SHA-256 của toàn bộ nội dung; mọi chỉnh sửa
+sau đó đều làm fingerprint không khớp và validate_protocol() sẽ báo lỗi.
+"""
 
 import hashlib
 import json
@@ -8,26 +18,55 @@ import numpy as np
 
 from model2.data.sampler import A_SIZES, B_SIZES, distinct_rows, unit_centroids
 
+# Các ô (n_A, n_B) của từng giao thức: ITO có 4 x 3 = 12 ô, 3+1 có 1 ô.
 CELLS = {"ito": tuple((a, b) for a in A_SIZES for b in B_SIZES), "model1": ((3, 1),)}
 
 
 def _digest(value):
+    """SHA-256 của JSON đã sắp xếp khóa - dùng làm fingerprint của manifest."""
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 def build_protocol(cache, identities, *, split, protocol="ito", genuine_per_cell=2000,
                    impostors_per_genuine=10, seed=42):
+    """Dựng danh sách trial có nhãn cho một tập danh tính (train, validation hoặc test).
+
+    Đầu vào:
+      cache            : EmbeddingCache.
+      identities       : danh tính của ĐÚNG MỘT tập (ví dụ data.split["test"]). Mọi ảnh
+                         enrollment và probe đều lấy từ các danh tính này, nên không
+                         có ảnh nào của tập khác lọt vào (chống rò rỉ train - test).
+      split            : nhãn "validation" hoặc "test" (trial train cũng dùng nhãn
+                         "validation" vì hàm chỉ chấp nhận hai giá trị này).
+      protocol         : "ito" hoặc "model1".
+      genuine_per_cell : số genuine trial mỗi ô (n_A, n_B).
+      impostors_per_genuine : số impostor mỗi genuine (chẵn; nửa hard, nửa random).
+      seed             : hạt giống ngẫu nhiên (42) để tái lập chính xác.
+
+    Quy trình mỗi genuine trial:
+      1. Chọn danh tính probe theo vòng hoán vị (mỗi danh tính được dùng đều nhau).
+      2. Lấy n_A + n_B ảnh KHÁC NHAU của danh tính đó: n_A ảnh đầu là enrollment,
+         n_B ảnh sau là probe.
+      3. Impostor dùng CHUNG ảnh probe, chỉ thay enrollment bằng n_A ảnh của
+         danh tính khác. Ảnh có vector trùng hệt ảnh probe bị loại.
+      4. Hard impostor: chọn từ 5 danh tính có centroid gần centroid probe nhất
+         (cosine). Random impostor: chọn từ mọi danh tính còn lại đủ ảnh.
+    Đầu ra: manifest dict(cache, split, protocol, identities, trials, fingerprint).
+    """
     if protocol not in CELLS or split not in ("validation", "test"):
         raise ValueError("Expected an evaluation protocol and split")
     if genuine_per_cell < 1 or impostors_per_genuine < 2 or impostors_per_genuine % 2:
         raise ValueError("Need genuine trials and an even positive number of impostors per genuine")
     identities = sorted(map(str, identities))
+    # Chỉ dùng một ảnh đại diện cho mỗi nhóm vector trùng hệt nhau trong cùng danh tính.
     pools = distinct_rows(cache)
     if len(set(identities)) != len(identities) or len(identities) < 2 or not set(identities) <= pools.keys():
         raise ValueError("Invalid evaluation identities")
     pools = {identity: np.asarray(pools[identity]) for identity in identities}
+    # Centroid của mỗi danh tính trong tập, dùng để xếp hạng độ gần khi chọn hard impostor.
     centers = unit_centroids(cache, pools.values())
     similarities = centers @ centers.T
+    # Với mỗi danh tính: danh sách danh tính khác sắp theo cosine centroid giảm dần (gần nhất trước).
     rankings = {identity: [identities[j] for j in np.argsort(-similarities[i], kind="stable") if j != i]
                 for i, identity in enumerate(identities)}
     rng = np.random.default_rng(seed)
@@ -41,13 +80,16 @@ def build_protocol(cache, identities, *, split, protocol="ito", genuine_per_cell
             if not probe_cycle:
                 probe_cycle = rng.permutation(eligible).tolist()
             probe = probe_cycle.pop()
+            # n_A + n_B ảnh không lặp: enrollment và probe của genuine trial không bao giờ dùng chung ảnh.
             chosen = rng.choice(pools[probe], na + nb, replace=False)
             b = chosen[na:].tolist()
             trials.append(dict(a=chosen[:na].tolist(), b=b, label=1, kind="genuine"))
+            # Nhóm vector của ảnh probe - impostor không được dùng ảnh có vector trùng với probe.
             blocked = cache.duplicate_groups[b]
             # Cache representatives are unique per ID. Only filter cross-ID duplicates.
             candidates = {}
             def available(identity):
+                """Ảnh của một danh tính khác sau khi loại các ảnh có vector trùng với ảnh probe (có bộ nhớ đệm)."""
                 if identity not in candidates:
                     rows = pools[identity]
                     candidates[identity] = rows[~np.isin(cache.duplicate_groups[rows], blocked)]
@@ -57,11 +99,13 @@ def build_protocol(cache, identities, *, split, protocol="ito", genuine_per_cell
             for identity in ranked:
                 if len(available(identity)) >= na:
                     hard.append(identity)
+                    # Hard pool = 5 danh tính gần nhất (siêu tham số cố định).
                     if len(hard) == 5:
                         break
             if not hard:
                 raise ValueError("No negative gallery with independent evidence")
             for i in range(impostors_per_genuine):
+                # Nửa đầu impostor là hard, nửa sau là random (với 10 impostor: 5 hard + 5 random).
                 kind = "hard" if i < impostors_per_genuine // 2 else "random"
                 choices = hard if kind == "hard" else ranked
                 for index in rng.permutation(len(choices)):
@@ -74,7 +118,7 @@ def build_protocol(cache, identities, *, split, protocol="ito", genuine_per_cell
 
 
 def seal_protocol(cache, trials, identities, *, split, protocol):
-    """Seal supplied trials (including imported Model 1-shaped trial rows)."""
+    """Đóng gói danh sách trial thành manifest, gắn fingerprint và kiểm tra ngay."""
     manifest = dict(cache=cache.fingerprint(), split=split, protocol=protocol,
                     identities=sorted(identities), trials=trials)
     manifest["fingerprint"] = _digest(manifest)
@@ -83,7 +127,13 @@ def seal_protocol(cache, trials, identities, *, split, protocol):
 
 
 def validate_protocol(cache, manifest, identities, *, split):
-    """Validate against independently supplied membership for the named split."""
+    """Kiểm tra manifest so với danh sách danh tính được cung cấp độc lập.
+
+    Báo lỗi nếu: fingerprint không khớp nội dung; manifest thuộc split khác; có
+    danh tính ngoài tập cho phép (rò rỉ danh tính); kích thước trial không thuộc
+    giao thức; một trial dùng hai ảnh trùng vector; enrollment hoặc probe trộn
+    nhiều danh tính; nhãn không khớp (label phải bằng 1 đúng khi hai bên cùng danh tính).
+    """
     payload = {key: value for key, value in manifest.items() if key != "fingerprint"}
     if manifest.get("fingerprint") != _digest(payload) or manifest["cache"] != cache.fingerprint():
         raise ValueError("Protocol fingerprint mismatch")
@@ -108,24 +158,39 @@ def validate_protocol(cache, manifest, identities, *, split):
 
 
 def read_protocol(path, cache, identities, *, split):
+    """Đọc manifest từ file JSON và kiểm tra ngay."""
     manifest = json.loads(Path(path).read_text(encoding="utf-8"))
     validate_protocol(cache, manifest, identities, split=split)
     return manifest
 
 
 def write_protocol(path, manifest):
+    """Ghi manifest ra file mới (chế độ "x": không ghi đè file cũ)."""
     with Path(path).open("x", encoding="utf-8") as stream:
         json.dump(manifest, stream, separators=(",", ":"))
 
 
 def b0_centroid_cosine(enrollment, probe):
+    """Điểm baseline B0 / Model 1: cosine giữa centroid enrollment và centroid probe.
+
+    enrollment [..., n_A, 512], probe [..., n_B, 512] -> điểm [...]. Báo cáo mục 3.3.
+    """
     a, b = enrollment.mean(axis=-2), probe.mean(axis=-2)
     norms = np.maximum(np.linalg.norm(a, axis=-1), 1e-8) * np.maximum(np.linalg.norm(b, axis=-1), 1e-8)
     return (a * b).sum(axis=-1) / norms
 
 
 def validation_far_threshold(scores, labels, *, split, target_far=0.001):
-    """Choose the lowest threshold respecting FAR under the >= decision rule."""
+    """Chọn ngưỡng thấp nhất sao cho FAR không vượt target_far, với quy tắc score >= ngưỡng.
+
+    Cách làm: sắp xếp điểm impostor giảm dần, lấy điểm ở vị trí floor(target_far * N)
+    rồi nâng lên một bước số thực nhỏ nhất (nextafter). Khi đó đúng floor(target_far * N)
+    impostor có điểm >= ngưỡng, tức FAR <= target_far.
+
+    Lưu ý tên hàm: tham số split phải là "validation" (một cờ an toàn để hàm không bị
+    gọi trên test). Trong pipeline cuối cùng, hàm được gọi trên điểm TRAIN để tạo
+    ngưỡng khóa (báo cáo mục 4.5.1) và trên từng nhóm trial để tính "matched FAR".
+    """
     scores, labels = np.asarray(scores, dtype=np.float64), np.asarray(labels)
     if (split != "validation" or not 0 <= target_far < 1 or scores.ndim != 1
             or scores.shape != labels.shape or not np.isfinite(scores).all()
@@ -138,4 +203,5 @@ def validation_far_threshold(scores, labels, *, split, target_far=0.001):
 
 
 def apply_threshold(scores, threshold):
+    """Quyết định chấp nhận: True khi score >= threshold (báo cáo: decision rule s >= tau)."""
     return np.asarray(scores, dtype=np.float64) >= threshold

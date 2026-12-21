@@ -1,4 +1,9 @@
-﻿"""ITO-Residual v0.1 with frozen ArcFace cosine and a bounded correction."""
+﻿"""ITO-Residual v0.1: giữ nguyên cosine ArcFace và chỉ cộng một hiệu chỉnh bị chặn - báo cáo mục 3.4.2.
+
+Điểm = B0 + alpha * tanh(gain), alpha = 0,05. Phép chiếu cố định (không học) thay cho
+State Adapter để không làm hỏng biểu diễn ArcFace.
+Thuộc hướng KHẢO SÁT ITO-Net / ITO-Residual (báo cáo mục 3.4.1 - 3.4.2), không thuộc Model 2 cuối cùng (V2).
+"""
 
 from dataclasses import dataclass
 import math
@@ -18,12 +23,15 @@ from model2.losses.personal import DistanceBins, nearest_distance, personal_loss
 
 @torch.no_grad()
 def static_cosine(embeddings, a, b, am, bm):
+    """Cosine giữa centroid A và centroid B có mặt nạ - chính là điểm B0."""
     def centroid(indices, mask):
+        """Trung bình các embedding hợp lệ theo mặt nạ."""
         return (embeddings[indices.masked_fill(~mask, 0)] * mask[..., None]).sum(1) / mask.sum(1, keepdim=True)
     return F.cosine_similarity(centroid(a, am), centroid(b, bm), dim=-1)
 
 
 class FrozenProjection(nn.Module):
+    """Phép chiếu ngẫu nhiên cố định (seed 42), không có tham số học."""
     def __init__(self, seed=42):
         super().__init__()
         generator = torch.Generator().manual_seed(seed)
@@ -35,6 +43,7 @@ class FrozenProjection(nn.Module):
 
 
 class VariationEncoder(PopulationEncoder):
+    """PopulationEncoder dùng phép chiếu cố định thay cho State Adapter."""
     def __init__(self, seed):
         nn.Module.__init__(self)
         self.adapter = FrozenProjection(seed)
@@ -43,6 +52,7 @@ class VariationEncoder(PopulationEncoder):
 
 
 class VariationEnergy(nn.Module):
+    """Năng lượng biến thiên giữa hai tập dựa trên chi phí ridge và evidence."""
     def __init__(self):
         super().__init__()
         self.evidence = EffectiveEvidence()
@@ -55,6 +65,7 @@ class VariationEnergy(nn.Module):
 
 @dataclass(frozen=True)
 class ResidualOutput(ITOOutput):
+    """Đầu ra ITO-Residual: thêm điểm tĩnh B0 và gain."""
     static: torch.Tensor
     gain: torch.Tensor
     correction: torch.Tensor
@@ -66,6 +77,7 @@ class ResidualOutput(ITOOutput):
 
 
 class ITOResidual(nn.Module):
+    """Mô hình ITO-Residual; set_stage() chọn giai đoạn population hoặc personal."""
     _encode_memory = ITONet._encode_memory
     _override = staticmethod(ITONet._override)
     _personal_gains = ITONet._personal_gains
@@ -147,6 +159,7 @@ class ITOResidual(nn.Module):
 
 
 def variation_loss(output, labels, *, margin=.02):
+    """Loss giai đoạn population: margin giữa chi phí tái tạo genuine và impostor (margin 0,02) + regularizer."""
     population = output.population
     pairs = population.pair_cost.mean(dim=(-2, -1))  # Masked pair costs are zero.
     counts = population.mask.sum(dim=(-2, -1))

@@ -1,3 +1,7 @@
+"""Điểm tương thích Gaussian (tuyệt đối và tương đối) cho M2-Learned.
+
+Thuộc pipeline M2-Learned CŨ (trước ITO-Net), chỉ chạy trên dữ liệu tổng hợp; không thuộc Model 2 cuối cùng (V2) và không có trong báo cáo.
+"""
 import torch
 
 
@@ -11,5 +15,6 @@ def gaussian_compatibility(d, covariance):
 
 
 def relative_compatibility(d, personal, prior, n):
+    """Log-density dưới covariance cá nhân trừ log-density dưới covariance prior."""
     factor = 1 + 1 / n
     return gaussian_compatibility(d, personal * factor) - gaussian_compatibility(d, prior * factor)

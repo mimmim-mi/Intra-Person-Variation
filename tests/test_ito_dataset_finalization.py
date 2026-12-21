@@ -1,4 +1,5 @@
-﻿import json
+﻿"""Kiểm thử chia split phân tầng không phụ thuộc thứ tự và giữ nguyên test; manifest validation rút gọn; kiểm tra quyền trước khi đọc dữ liệu."""
+import json
 
 import numpy as np
 import pytest

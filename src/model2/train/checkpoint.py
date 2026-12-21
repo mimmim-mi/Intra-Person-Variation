@@ -1,4 +1,8 @@
-﻿"""CPU checkpoint envelope with integrity checks and atomic publication."""
+﻿"""Lưu/đọc checkpoint có kiểm tra toàn vẹn, và hàm fingerprint dùng chung.
+
+fingerprint() (SHA-256 của JSON đã sắp khóa) được dùng để khóa split, cấu hình
+và gói mô hình trong T12/T13.
+"""
 
 import hashlib
 import io
@@ -16,17 +20,20 @@ MAGIC = b"ITO-V23-1\n"
 
 
 def fingerprint(value):
+    """SHA-256 của JSON đã sắp xếp khóa: cùng nội dung luôn cho cùng mã, đổi một giá trị là mã đổi."""
     encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
     return hashlib.sha256(encoded).hexdigest()
 
 
 def rng_state():
+    """Chụp trạng thái bộ sinh số ngẫu nhiên của Python, NumPy và PyTorch (để resume tái lập)."""
     kind, values, position, has_gaussian, gaussian = np.random.get_state()
     return dict(python=random.getstate(), numpy=(kind, values.tolist(), position, has_gaussian, gaussian),
                 torch=torch.get_rng_state())
 
 
 def restore_rng(state):
+    """Khôi phục trạng thái bộ sinh số ngẫu nhiên đã chụp."""
     random.setstate(state["python"])
     kind, values, position, has_gaussian, gaussian = state["numpy"]
     np.random.set_state((kind, np.asarray(values, dtype=np.uint32), position, has_gaussian, gaussian))
@@ -34,6 +41,7 @@ def restore_rng(state):
 
 
 def read_checkpoint(path):
+    """Đọc checkpoint, kiểm tra header và SHA-256 trước khi nạp (chỉ nạp tensor, weights_only)."""
     with Path(path).open("rb") as stream:
         if stream.readline() != MAGIC:
             raise ValueError("Unsupported ITO checkpoint format")
@@ -45,6 +53,7 @@ def read_checkpoint(path):
 
 
 class CheckpointStore:
+    """Thư mục checkpoint của một lần chạy: ghi nguyên tử, kiểm tra SHA-256, giữ lại 3 bản step gần nhất."""
     def __init__(self, directory, *, run_id=None, retain=3):
         self.directory = Path(directory)
         marker = self.directory / "run-id"

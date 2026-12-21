@@ -1,4 +1,5 @@
-﻿import numpy as np
+﻿"""Kiểm thử bộ giải ridge Cholesky: khớp tham chiếu FP64, mặt nạ, gradient, jitter và kiểm tra kiểu."""
+import numpy as np
 import pytest
 import torch
 

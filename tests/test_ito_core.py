@@ -1,4 +1,5 @@
-﻿import pytest
+﻿"""Kiểm thử lõi ITO-Net: khởi tạo, công thức evidence, EMA, population head, token quan hệ, bộ nhớ, residual có chặn."""
+import pytest
 import torch
 from torch import nn
 from torch.nn import functional as F

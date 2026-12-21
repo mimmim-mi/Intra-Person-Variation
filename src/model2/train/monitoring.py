@@ -1,4 +1,7 @@
-﻿"""Sample diagnostics without adding gradient paths to the model."""
+﻿"""Chẩn đoán trong khi huấn luyện (bộ nhớ, jitter Cholesky, ổn định loss) mà không thêm đường gradient.
+
+Thuộc hướng KHẢO SÁT ITO-Net (báo cáo mục 3.4.1), không thuộc Model 2 cuối cùng (V2).
+"""
 
 import ctypes
 import math
@@ -9,6 +12,7 @@ import torch
 
 
 def working_set_mib(*, peak=False):
+    """Bộ nhớ RAM tiến trình đang dùng (hoặc đỉnh) tính bằng MiB."""
     if sys.platform == "win32":
         from ctypes import wintypes
 
@@ -30,6 +34,7 @@ def working_set_mib(*, peak=False):
 
 
 class RidgeMonitor:
+    """Đếm số lần phải thêm jitter khi phân rã Cholesky và mức bão hòa của operator cá nhân."""
     def __init__(self, sample_condition):
         self.sample_condition = sample_condition
         self.total = self.jitter = 0
@@ -62,6 +67,7 @@ class RidgeMonitor:
 
 
 class Stability:
+    """Theo dõi lỗi số học và đột biến loss để quyết định rollback."""
     def __init__(self, *, window=1000, loss_streak=20):
         self.window, self.loss_streak = window, loss_streak
         self.errors = deque(maxlen=window)

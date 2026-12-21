@@ -1,4 +1,8 @@
-﻿"""Localize population signal loss with frozen real-data Phase 1 checkpoints."""
+﻿"""Tìm nơi tín hiệu bị mất trong nhánh Population của ITO-Net (checkpoint Phase 1 đóng băng).
+
+Hướng KHẢO SÁT, không thuộc pipeline Model 2 cuối cùng (V2). So sánh AUC của cosine gốc, cosine sau State Adapter và các điểm năng
+lượng; đo gradient; kết quả dùng cho báo cáo mục 4.8 (phân tích gradient).
+"""
 
 import csv
 import json
@@ -33,10 +37,12 @@ STEPS = (0, 500, 1000, 3000, 5000)
 
 
 def write(name, value):
+    """Ghi JSON vào thư mục kết quả chẩn đoán."""
     (ROOT / name).write_text(json.dumps(value, allow_nan=False, indent=2), encoding="utf-8")
 
 
 def load_model(step):
+    """Nạp ITO-Net từ checkpoint Phase 1 tại bước cho trước (0 = khởi tạo)."""
     path = PHASE / (f"milestone-{step:05d}.pt" if step else "recovery-1-000000000.pt")
     state = read_checkpoint(path)
     model = ITONet()
@@ -45,6 +51,7 @@ def load_model(step):
 
 
 def take(cache, identities):
+    """Chỉ số ảnh của các danh tính cho trước và bảng tra ngược từ chỉ số toàn cục sang chỉ số cục bộ."""
     rows = np.flatnonzero(np.isin(cache.identity_ids, identities))
     inverse = np.full(len(cache.embeddings), -1, dtype=np.int64)
     inverse[rows] = np.arange(len(rows))
@@ -53,12 +60,14 @@ def take(cache, identities):
 
 @torch.inference_mode()
 def states(model, embeddings):
+    """Biểu diễn sau State Adapter cho mọi embedding, tính theo khối 512."""
     return torch.cat([model.population.adapter(normalize(torch.from_numpy(chunk)))
                       for chunk in np.array_split(embeddings, max(1, (len(embeddings)+511)//512))])
 
 
 @torch.inference_mode()
 def population(model, embeddings):
+    """Chạy nhánh Population cho mọi embedding theo khối 128 và ghép kết quả."""
     chunks = [model.population(normalize(torch.from_numpy(chunk)))
               for chunk in np.array_split(embeddings, max(1, (len(embeddings)+127)//128))]
     sources = SourceStates(*(torch.cat([getattr(x.sources, key) for x in chunks])
@@ -68,10 +77,12 @@ def population(model, embeddings):
 
 
 def quantiles(x):
+    """Các phân vị 0, 5, 25, 50, 75, 95, 100%."""
     return np.quantile(x, [0, .05, .25, .5, .75, .95, 1]).tolist()
 
 
 def representation(x, ids):
+    """Thống kê biểu diễn: phổ covariance, hạng hiệu dụng và tỷ lệ phương sai within / between danh tính."""
     values = x.astype(np.float64)
     centered = values - values.mean(0)
     covariance = centered.T @ centered / (len(values)-1)
@@ -97,6 +108,7 @@ def representation(x, ids):
 
 @torch.inference_mode()
 def score_trials(model, manifest, inverse, state_values, cache=None, batch_size=128):
+    """Chấm điểm mọi trial của manifest bằng nhiều biểu diễn (B0, cosine trạng thái, điểm D6, D7)."""
     y, all_scores = [], {}
     for trials in _groups(manifest["trials"]).values():
         for start in range(0, len(trials), batch_size):
@@ -135,6 +147,7 @@ def score_trials(model, manifest, inverse, state_values, cache=None, batch_size=
 
 
 def gradients(model, data, batch):
+    """Độ lớn gradient của từng thành phần loss lên từng nhóm tham số trên một batch train."""
     indices = batch.sample_indices
     x = torch.from_numpy(data.cache.embeddings[indices])
     a, b, am, bm, y = (torch.from_numpy(getattr(batch, key)) for key in
@@ -172,6 +185,7 @@ def gradients(model, data, batch):
 
 
 def main():
+    """Chạy toàn bộ chẩn đoán và ghi kết quả."""
     torch.set_num_threads(6)
     data = authorized_data("data/ito/embeddings.npz", "data/ito/training_manifest.json")
     ROOT.mkdir(parents=True, exist_ok=False)

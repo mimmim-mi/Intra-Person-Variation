@@ -1,1 +1,1 @@
-"""Shared embedding/trial interfaces; no ArcFace training code."""
+"""Tiện ích dùng chung: metric xác thực, tập dữ liệu NPZ, hàm phụ trợ."""

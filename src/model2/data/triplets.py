@@ -1,4 +1,7 @@
-﻿"""Build consistency triplets from the current training batch's metadata."""
+﻿"""Tạo bộ ba nhất quán (2 ảnh cùng danh tính + 1 ảnh khác danh tính) từ metadata của batch train.
+
+Thuộc hướng KHẢO SÁT ITO-Net / ITO-Residual (báo cáo mục 3.4.1 - 3.4.2), không thuộc Model 2 cuối cùng (V2).
+"""
 
 from dataclasses import dataclass
 
@@ -8,6 +11,7 @@ from torch import Tensor
 
 @dataclass(frozen=True)
 class ConsistencyTriplets:
+    """Chỉ số query và bộ enrollment [T, 3, 2] cho loss nhất quán."""
     query: Tensor  # [T], local indices
     enrollment: Tensor  # [T, 3, 2], first two same-ID and third different-ID
 
