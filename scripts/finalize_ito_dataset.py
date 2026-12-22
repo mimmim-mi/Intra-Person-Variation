@@ -30,9 +30,8 @@ from model2.data.audited_export import load_audited_export
 from model2.data.cache import PKL_SHA256, load_cache, save_cache
 from model2.data.splits import STRATIFIED_RULE, model1_split, split_membership
 from model2.eval.protocols import build_protocol, seal_protocol
-from model2.train.checkpoint import fingerprint
-from model2.train.config import verify_authorization
-from model2.train.monitoring import working_set_mib
+from model2.data.authorized import verify_authorization
+from model2.io import fingerprint, working_set_mib
 
 
 def sha(path):

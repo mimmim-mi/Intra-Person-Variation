@@ -32,7 +32,7 @@ from threadpoolctl import threadpool_limits
 from analyze_variation_signal import matrix
 from model2.eval.bootstrap import auc_difference, paired_interval
 from model2.eval.protocols import CELLS, build_protocol, validate_protocol
-from model2.train.validation import _metrics
+from model2.eval.metrics import _metrics
 from run_t12_final import authorized_data, changes, decisions, fingerprint, labels, publish, read, thresholds
 
 ROOT = Path("results/t13_final_test")

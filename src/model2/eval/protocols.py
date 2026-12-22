@@ -16,7 +16,35 @@ from pathlib import Path
 
 import numpy as np
 
-from model2.data.sampler import A_SIZES, B_SIZES, distinct_rows, unit_centroids
+from model2.data.splits import rows_by_identity
+
+# Hai hằng số và hai hàm dưới đây được chuyển NGUYÊN VĂN từ src/model2/data/sampler.py
+# (bản đầy đủ ở tag archive/full-models). A_SIZES / B_SIZES: các kích thước n_A, n_B
+# của giao thức ITO (mục 4.3.2).
+A_SIZES = (1, 2, 3, 5)
+B_SIZES = (1, 2, 3)
+
+
+def distinct_rows(cache):
+    """Giữ ảnh đầu tiên của mỗi nhóm vector trùng hệt trong từng danh tính.
+
+    Trả về {danh tính: [chỉ số ảnh đại diện]}. Mọi giao thức và fit_transforms
+    dùng hàm này, nên ảnh trùng không bao giờ được đếm hai lần.
+    """
+    by_id = rows_by_identity(cache)
+    for identity, rows in by_id.items():
+        representatives = {}
+        for row in rows:
+            representatives.setdefault(int(cache.duplicate_groups[row]), row)
+        by_id[identity] = list(representatives.values())
+    return by_id
+
+
+def unit_centroids(cache, rows):
+    """Centroid (trung bình) của mỗi nhóm chỉ số ảnh, chuẩn hóa L2. Trả về [số nhóm, 512]."""
+    centers = np.stack([cache.embeddings[indices].mean(axis=0) for indices in rows])
+    return centers / np.maximum(np.linalg.norm(centers, axis=1, keepdims=True), 1e-12)
+
 
 # Các ô (n_A, n_B) của từng giao thức: ITO có 4 x 3 = 12 ô, 3+1 có 1 ô.
 CELLS = {"ito": tuple((a, b) for a in A_SIZES for b in B_SIZES), "model1": ((3, 1),)}

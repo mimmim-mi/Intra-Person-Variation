@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from model2.data.splits import STRATIFIED_RULE, split_membership
-from model2.train.config import fixture_data, load_config
+from support import fixture_data, load_config
 from scripts.finalize_ito_dataset import prepare, validation_manifests
 
 

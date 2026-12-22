@@ -1,14 +1,20 @@
-"""T12 - Khóa ứng viên và so sánh các mô hình trên toàn bộ validation.
+"""T12 - Khóa ứng viên và so sánh B0, V1, V2 trên toàn bộ validation.
 
 Đây là bước CHỌN mô hình cuối cùng (báo cáo mục 4.11). Mọi quyết định được
 khóa vào results/t12_final/locked_config.json trước khi tính kết quả; nếu cấu
 hình bị đổi sau đó, lock() sẽ báo lỗi.
 
+Các hệ:
+  B0 : centroid cosine (Model 1, baseline).
+  V1 : V2 bỏ feature k_cov (12 feature) - ablation; T13 preflight cần V1.
+  V2 : Model 2 cuối cùng (13 feature + logistic regression).
+Nhánh v2-only đã bỏ V4, GPV và ITO-Residual khỏi file này; bản đầy đủ ở tag
+archive/full-models. Phần tính của B0, V1, V2 giữ nguyên.
+
 Các giai đoạn (tham số dòng lệnh "stage"):
-  lock        : ghi cấu hình khóa (C đã chọn ở T10, tham số GPV, checkpoint residual).
-  statistical : tính điểm B0, V1, V2, V4 và GPV trên validation; ngưỡng lấy từ train.
-  residual    : tính điểm ITO-Residual (hướng khảo sát, không phải mô hình cuối).
-  report      : so sánh từng cặp mô hình, bootstrap theo danh tính probe, ghi metrics.
+  lock        : kiểm tra cấu hình khóa (C đã chọn ở T10 cho V1, V2).
+  statistical : tính điểm B0, V1, V2 trên validation; ngưỡng lấy từ train.
+  report      : so sánh từng cặp hệ, bootstrap theo danh tính probe, ghi metrics.
 
 Siêu tham số cố định: FAR mục tiêu 0,1%, bootstrap 1.000 lần seed 42,
 vùng "near" = |điểm B0 - ngưỡng B0| <= 0,05.
@@ -19,29 +25,27 @@ import json
 from pathlib import Path
 
 import numpy as np
-import torch
 from sklearn.metrics import roc_auc_score
 from threadpoolctl import threadpool_limits
 
 from analyze_variation_signal import matrix as t10_matrix
 from analyze_variation_signal import fit_transforms, distinct_rows
-from run_t11_geometry import matrix as gpv_matrix
-from run_t11_geometry import transforms, make_manifest, combined, fit as gpv_fit
-from run_ito_residual import authorized_data, build_protocol, collect, fingerprint, publish, read_checkpoint
+from model2.data.authorized import authorized_data
+from model2.io import fingerprint, publish
 from model2.eval.bootstrap import auc_difference, paired_interval
-from model2.eval.protocols import apply_threshold, validate_protocol, validation_far_threshold
-from model2.models.residual import ITOResidual
-from model2.train.validation import _metrics
+from model2.eval.protocols import apply_threshold, build_protocol, validate_protocol, validation_far_threshold
+from model2.eval.metrics import _metrics
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 ROOT=Path("results/t12_final")
 T10=Path("results/variation_signal/metrics.json")
-T11=Path("results/t11_geometry")
-RES=Path("results/ito_residual")
 FAR=.001
 CI=dict(seed=42,replicates=1000)
+# Các hệ được so sánh. V1 = V2 bỏ k_cov (ablation).
+SYSTEMS=("B0","V1","V2")
+VARIANTS=("V1","V2")
 
 
 def read(path):
@@ -65,63 +69,43 @@ def thresholds(scores,y):
 
 
 def lock(data):
-    """Ghi và kiểm tra cấu hình khóa của T12.
+    """Kiểm tra cấu hình khóa của T12 cho B0, V1, V2.
 
     Gồm: fingerprint dữ liệu và split, fingerprint các manifest validation, hệ số C
-    đã chọn ở T10 cho từng hệ V1..V4, tham số GPV, alpha và SHA-256 checkpoint
-    ITO-Residual. Nếu file khóa đã tồn tại mà nội dung khác, dừng ngay để không
-    thể âm thầm đổi cấu hình sau khi đã xem kết quả.
+    đã chọn ở T10 cho V1, V2 và tham số so sánh. Nếu file khóa đã tồn tại, từng mục
+    này phải trùng hệt mục tương ứng trong file (so nghiêm như bản đầy đủ); file chỉ
+    được đọc, không ghi lại. Các mục GPV / residual của bản đầy đủ vẫn nằm trong file
+    nhưng không còn được dùng. Chỉ khi chưa có file (chạy lại từ đầu) mới ghi file mới.
     """
     old=read(T10)["protocols"]
-    residual=read(RES/"metrics.json")
     specs=dict(cache=data.cache.fingerprint(),split=fingerprint(data.split),
                protocol={m["protocol"]:m["fingerprint"] for m in data.validation},
-               # C của từng hệ lấy từ kết quả T10 (đã chọn trên validation) và bị khóa từ đây.
-               V={k:v["selected_C"] for k,v in old.items()},
-               GPV=dict(dimension=read(T11/"selection.json")["selected"],C=.1,
-                        shrinkage=.35,epsilon_mix=.2,train_genuine_per_cell=160),
-               residual=dict(alpha=residual["alpha"],checkpoint="personal-05000.pt"),
+               # C của V1, V2 lấy từ kết quả T10 (đã chọn trên validation) và bị khóa từ đây.
+               V={k:{s:v["selected_C"][s] for s in VARIANTS} for k,v in old.items()},
                comparator=dict(far=FAR,bootstrap=CI,near_width=.05))
     for name,seal in specs["protocol"].items():
-        if old[name]["fingerprint"]!=seal or residual["protocols"][name]["fingerprint"]!=seal:
-            raise ValueError("T10 / residual manifest mismatch")
-    from hashlib import file_digest
-    with (RES/"checkpoints"/specs["residual"]["checkpoint"]).open("rb") as stream:
-        specs["residual"]["sha256"]=file_digest(stream,"sha256").hexdigest()
+        if old[name]["fingerprint"]!=seal:
+            raise ValueError("T10 manifest mismatch")
     path=ROOT/"locked_config.json"
-    if path.exists() and read(path)!=specs:
-        raise ValueError("Candidate lock changed")
-    publish(path,specs)
+    if path.exists():
+        locked=read(path)
+        stored=dict(cache=locked["cache"],split=locked["split"],protocol=locked["protocol"],
+                    V={k:{s:v[s] for s in VARIANTS} for k,v in locked["V"].items()},
+                    comparator=locked["comparator"])
+        if stored!=specs:
+            raise ValueError("Candidate lock changed")
+    else:
+        publish(path,specs)
     return specs
 
 
-def residual_scores(model,cache,manifest,alpha):
-    """Điểm ITO-Residual cho một manifest: s = B0 + alpha * correction.
+def compute(data,manifest,specs):
+    """Tính và lưu điểm validation của B0, V1, V2 cho một giao thức.
 
-    Trả về (điểm B0 tham chiếu [T], điểm ITO-Residual [T]) theo đúng thứ tự trial.
-    Chỉ dùng để so sánh hướng khảo sát ITO-Residual (mục 3.4.2), không thuộc V2.
-    """
-    rows=manifest["trials"]
-    records=collect(model,cache,manifest,full=True)
-    # collect groups rows by shape. Restore original manifest order for pairing.
-    from analyze_variation_signal import grouped
-    order=np.concatenate(list(grouped(rows).values()))
-    static=np.empty(len(rows),np.float32)
-    score=static.copy()
-    static[order]=[r["b0"] for r in records]
-    score[order]=static[order]+np.float32(alpha)*np.asarray([r["correction"] for r in records],np.float32)
-    return static,score
-
-
-def compute(data,manifest,specs,model,kind):
-    """Tính và lưu điểm validation cho một giao thức.
-
-    kind = "statistical": học lại P, q, h trên train; dựng trial train (300 genuine
-    mỗi ô ITO hoặc 1.200 cho 3+1, 10 impostor mỗi genuine, seed 42); fit logistic
-    V1/V2/V4 với C đã khóa; tính ngưỡng FAR 0,1% trên điểm train; chấm điểm
-    validation. Kèm theo GPV và các đối chứng hoán đổi của GPV.
-    kind = "residual": điểm ITO-Residual.
-    Kết quả ghi vào results/t12_final/<giao thức>-<kind>.npz và file ngưỡng .json.
+    Học lại P, q, h trên train; dựng trial train (300 genuine mỗi ô ITO hoặc 1.200
+    cho 3+1, 10 impostor mỗi genuine, seed 42); fit logistic V1/V2 với C đã khóa;
+    tính ngưỡng FAR 0,1% trên điểm train; chấm điểm validation.
+    Kết quả ghi vào results/t12_final/<giao thức>-statistical.npz và file ngưỡng .json.
     File đã tồn tại thì báo lỗi (không ghi đè kết quả cũ).
     """
     cache=data.cache
@@ -130,49 +114,28 @@ def compute(data,manifest,specs,model,kind):
     # Trial TRAIN dựng từ danh tính train (ids = split train). Dùng để fit logistic và lấy ngưỡng.
     train=build_protocol(cache,ids,split="validation",protocol=name,genuine_per_cell=300 if name=="ito" else 1200,
                          impostors_per_genuine=10,seed=42)
-    train_gpv=make_manifest(cache,np.random.default_rng(42).permutation(ids),name,160)
-    tr,va,tg=(m["trials"] for m in (train,manifest,train_gpv))
-    y,yt,yg=map(labels,(va,tr,tg))
-    result_file=ROOT/f"{name}-{kind}.npz"
+    tr,va=(m["trials"] for m in (train,manifest))
+    y,yt=map(labels,(va,tr))
+    result_file=ROOT/f"{name}-statistical.npz"
     if result_file.exists():
         raise FileExistsError(result_file)
-    if kind=="residual":
-        st,s=residual_scores(model,cache,manifest,specs["residual"]["alpha"])
-        stt,ss=residual_scores(model,cache,train,specs["residual"]["alpha"])
-        validation={"ITO-Residual":s,"B0-reference":st}
-        training={"ITO-Residual":ss}
-        thresholds_out=thresholds(training,yt)
-    else:
-        # P, q, h học lại từ danh tính train - giống hệt T10 vì cùng seed và cùng danh tính.
-        t10,_=fit_transforms(cache,distinct_rows(cache),ids)
-        u,v=(t10_matrix(cache.embeddings,r,t10) for r in (tr,va))
-        validation={"B0":v[:,0]}
-        training={"B0":u[:,0]}
-        cols=dict(V1=list(range(12)),V2=list(range(13)),V4=list(range(15)))
-        for k,c in cols.items():
-            # StandardScaler lấy mean/scale trên train; logistic regression (BCE + L2) với C đã khóa.
-            reg=make_pipeline(StandardScaler(),LogisticRegression(C=specs["V"][name][k],max_iter=1000))
-            reg.fit(u[:,c],yt)
-            training[k]=reg.decision_function(u[:,c])
-            validation[k]=reg.decision_function(v[:,c])
-        # Ngưỡng khóa: FAR 0,1% trên điểm TRAIN, không nhìn validation.
-        thresholds_out=thresholds(training,yt)
-        order=np.random.default_rng(42).permutation(ids)
-        t=transforms(cache,order)
-        d=specs["GPV"]["dimension"]
-        gu,guv,_=gpv_matrix(cache,tg,t,False,d)
-        gv,gvv,n=gpv_matrix(cache,va,t,True,d)
-        xg=combined(gu,guv[d])
-        reg=gpv_fit(xg,yg)
-        tg_score=reg.decision_function(xg)
-        gth=validation_far_threshold(tg_score,yg,split="validation")
-        for k,c in (("GPV",d),("GPV-rotation","rotation"),("GPV-swap","swap")):
-            validation[k]=reg.decision_function(combined(gv,gvv[c]))
-            thresholds_out[k]=gth
-        publish(ROOT/f"{name}-donors.json",dict(matched=n,trials=len(va)))
+    # P, q, h học lại từ danh tính train - giống hệt T10 vì cùng seed và cùng danh tính.
+    t10,_=fit_transforms(cache,distinct_rows(cache),ids)
+    u,v=(t10_matrix(cache.embeddings,r,t10) for r in (tr,va))
+    validation={"B0":v[:,0]}
+    training={"B0":u[:,0]}
+    cols=dict(V1=list(range(12)),V2=list(range(13)))
+    for k,c in cols.items():
+        # StandardScaler lấy mean/scale trên train; logistic regression (BCE + L2) với C đã khóa.
+        reg=make_pipeline(StandardScaler(),LogisticRegression(C=specs["V"][name][k],max_iter=1000))
+        reg.fit(u[:,c],yt)
+        training[k]=reg.decision_function(u[:,c])
+        validation[k]=reg.decision_function(v[:,c])
+    # Ngưỡng khóa: FAR 0,1% trên điểm TRAIN, không nhìn validation.
+    thresholds_out=thresholds(training,yt)
     np.savez(result_file,**validation)
-    publish(ROOT/f"{name}-{kind}-thresholds.json",thresholds_out)
-    print(name,kind,"scored",len(y),flush=True)
+    publish(ROOT/f"{name}-statistical-thresholds.json",thresholds_out)
+    print(name,"statistical","scored",len(y),flush=True)
 
 
 def decisions(y,s,threshold):
@@ -197,7 +160,7 @@ def changes(y,a,b):
 
 
 def compare(data,manifest):
-    """So sánh các hệ trên một manifest validation (báo cáo mục 4.11).
+    """So sánh B0, V1, V2 trên một manifest validation (báo cáo mục 4.11).
 
     Với mỗi nhóm trial (toàn bộ, hard, near, từng ô n_A x n_B): AUC, EER, pAUC,
     TAR/FAR tại ngưỡng khóa từ train và tại cùng FAR 0,1% ước lượng lại trên nhóm.
@@ -211,21 +174,16 @@ def compare(data,manifest):
     cluster=np.array([data.cache.identity_ids[r["b"][0]] for r in rows])
     cells=np.array([f"{len(r['a'])}x{len(r['b'])}" for r in rows])
     kinds=np.array([r["kind"] for r in rows])
-    scores={}
-    train={}
-    for kind in ("statistical","residual"):
-        with np.load(ROOT/f"{name}-{kind}.npz",allow_pickle=False) as f:
-            scores.update({k:f[k] for k in f.files})
-        train.update(read(ROOT/f"{name}-{kind}-thresholds.json"))
-    # Kiểm tra chéo: điểm B0 tính trong pipeline residual phải trùng với B0 của pipeline thống kê.
-    np.testing.assert_allclose(scores.pop("B0-reference"),scores["B0"],atol=2e-7,rtol=1e-6)
+    # File điểm của bản đầy đủ còn chứa V4 và GPV: chỉ lấy B0, V1, V2.
+    with np.load(ROOT/f"{name}-statistical.npz",allow_pickle=False) as f:
+        scores={k:f[k] for k in SYSTEMS}
+    stored=read(ROOT/f"{name}-statistical-thresholds.json")
+    train={k:stored[k] for k in SYSTEMS}
     masks=dict(overall=np.ones(len(y),bool),hard=kinds!="random",
                # Nhóm "near": trial có điểm B0 gần ngưỡng (trong khoảng 0,05) - nơi quyết định dễ thay đổi nhất.
                near=np.abs(scores["B0"]-train["B0"])<=.05)
     masks.update({key:cells==key for key in sorted(set(cells))})
-    comparisons=(("V1","B0"),("V2","B0"),("V2","V1"),("V4","B0"),("V4","V2"),
-                 ("ITO-Residual","B0"),("GPV","B0"),("GPV","V1"),("GPV","V2"),
-                 ("GPV","GPV-rotation"),("GPV","GPV-swap"))
+    comparisons=(("V1","B0"),("V2","B0"),("V2","V1"))
     result=dict(fingerprint=manifest["fingerprint"],groups={})
     for key,keep in masks.items():
         yy=y[keep]
@@ -276,18 +234,13 @@ def compare(data,manifest):
 def main():
     """Điểm vào dòng lệnh: luôn kiểm tra khóa trước, sau đó chạy giai đoạn được yêu cầu."""
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage",choices=("lock","statistical","residual","report"))
+    p.add_argument("stage",choices=("lock","statistical","report"))
     a=p.parse_args()
-    torch.set_num_threads(6)
     ROOT.mkdir(parents=True,exist_ok=True)
     data=authorized_data("data/ito/embeddings.npz","data/ito/training_manifest.json")
     specs=lock(data)
     if a.stage=="lock":
         return
-    model=None
-    if a.stage=="residual":
-        model=ITOResidual().eval()
-        model.load_state_dict(read_checkpoint(RES/"checkpoints"/specs["residual"]["checkpoint"])["model"])
     out={}
     for m in sorted(data.validation,key=lambda m:len(m["trials"])):
         validate_protocol(data.cache,m,data.split["validation"],split="validation")
@@ -302,14 +255,14 @@ def main():
                 raise ValueError("Verification used a different trial manifest")
             old=read(T10)["protocols"][name]["systems"]["overall"]
             current=panel["groups"]["overall"]["systems"]
-            for system in ("B0","V1","V2","V4"):
+            for system in SYSTEMS:
                 if abs(current[system]["auc"]-old[system]["roc_auc"])>1e-8:
                     raise ValueError(f"{name}/{system} differs from T10")
             out[name]=panel
             publish(ROOT/"metrics.json",out)
             print(m["protocol"],"bootstrap complete",flush=True)
         else:
-            compute(data,m,specs,model,a.stage)
+            compute(data,m,specs)
     if a.stage=="report":
         with (ROOT/"metrics.csv").open("w",newline="") as stream:
             w=csv.writer(stream)

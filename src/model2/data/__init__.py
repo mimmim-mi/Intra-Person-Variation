@@ -1,1 +1,1 @@
-﻿"""Dữ liệu: cache embedding, chia split theo danh tính, lấy mẫu trial và episode."""
+﻿"""Dữ liệu: đọc export đã kiểm định, cache embedding, chia split theo danh tính, cổng quyền sử dụng."""

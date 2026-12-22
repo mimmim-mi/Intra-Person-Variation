@@ -1,1 +1,1 @@
-﻿"""Đánh giá: giao thức trial, ngưỡng FAR, bootstrap theo danh tính, kiểm định giả thuyết ITO."""
+﻿"""Đánh giá: giao thức trial, ngưỡng FAR, metric xác thực, bootstrap theo danh tính."""

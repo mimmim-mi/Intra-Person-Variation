@@ -21,18 +21,18 @@ import json
 from pathlib import Path
 
 import numpy as np
-import torch
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
-from run_ito_residual import authorized_data, build_protocol, fingerprint, publish
-from model2.data.sampler import distinct_rows
+from model2.data.authorized import authorized_data
+from model2.io import fingerprint, publish
+from model2.eval.protocols import build_protocol, distinct_rows
 from model2.eval.bootstrap import auc_difference, paired_interval
 from model2.eval.protocols import apply_threshold, validation_far_threshold, validate_protocol
-from model2.train.validation import _metrics
+from model2.eval.metrics import _metrics
 
 ROOT = Path("results/variation_signal")
 CI = dict(replicates=500, seed=42)
@@ -421,7 +421,6 @@ def main():
     train (300 genuine mỗi ô ITO, 1.200 cho 3+1; 10 impostor / genuine) -> thí
     nghiệm structure -> feature + trial_report cho từng giao thức validation.
     """
-    torch.set_num_threads(6)
     ROOT.mkdir(parents=True, exist_ok=True)
     data = authorized_data("data/ito/embeddings.npz","data/ito/training_manifest.json")
     cache = data.cache

@@ -37,20 +37,6 @@ Config đóng gói hai giao thức mới, 12 ô ITO và 3 enrollment + 1 probe. 
 
 Khi test được mở ở nhiệm vụ sau, B0 và ITO-Net sẽ chấm cùng một manifest trên 552 ID, chung image index, kích thước và duplicate policy. Mỗi hệ lấy threshold của chính nó từ **full validation**. Giữ threshold cố định khi tính TAR/FAR test, báo ROC-AUC/EER và ROC TAR tách riêng. Dùng percentile CI 95% của 2.000 lần bootstrap ghép cặp theo probe identity, seed 42. Mỗi lượt rút dùng chung cluster và trọng số cho hai hệ. CI này phản ánh biến thiên trên cụm probe có điều kiện theo threshold đã khóa. T08B khóa thông số, chưa sinh trial hoặc tính metric test.
 
-## Pilot
-
-CPU FP32 6 luồng, seed 42, P=32, K=8, N=256, E=64. Sampler có 6 batch đầy cho mỗi vòng hoán vị 194 ID, hai ID dư đổi theo vòng. Tỷ lệ lượt lấy ảnh dưới đây là số draw chia 38.746 vector phân biệt train, không phải số lượt mỗi ảnh đều được thấy.
-
-| Iteration | Vòng hoàn tất | Lượt lấy ảnh | Draw / pool |
-|---:|---:|---:|---:|
-| 500 | 83 | 128.000 | 3,30 |
-| 1.000 | 166 | 256.000 | 6,61 |
-| 3.000 | 500 | 768.000 | 19,82 |
-| 5.000 | 833 | 1.280.000 | 33,04 |
-| EI 1.750 | 291 | 448.000 | 11,56 |
-
-Identity-balanced làm nhóm ít ảnh quay vòng nhanh hơn. Hàng đợi giảm lặp ảnh trong một lượt, song episode và cặp có thể lặp qua các vòng. Theo dõi khoảng cách train/validation, EER, ΔAUCint, gain gap và collapse qua các mốc 500/1.000/3.000/5.000. Lịch warmup/full/light nằm trong [pilot config](../configs/pilot.yaml). EI vẫn **1.750 iteration** trong official với các gate và kiến trúc giữ nguyên.
-
 ## Quyền và lệnh chuẩn bị
 
 Integrity và membership xác minh xong. Provenance có notebook, nguồn repack, model pack và normalization. Chưa có xác nhận tin cậy cho việc deserialize và quyền sử dụng đúng bản repack/embedding dẫn xuất. **training_authorized=false**. Chưa tạo cache NPZ, full/monitoring validation manifests hoặc đo import, peak RAM và byte size. [Bằng chứng và xác nhận còn thiếu](data_rights.md)
@@ -60,6 +46,5 @@ Khi có hồ sơ xác minh, lưu JSON local tại `data/ito/authorization.json` 
 ```powershell
 $env:PYTHONPATH = 'src'
 & .\.venv\Scripts\python.exe scripts/finalize_ito_dataset.py prepare --config configs/dataset.yaml --authorization data/ito/authorization.json
-& .\.venv\Scripts\python.exe -m model2.train train --config configs/pilot.yaml --cache data/ito/embeddings.npz --manifest data/ito/training_manifest.json --pilot-iterations 500 --phase 1 --output checkpoints/ito-pilot-500
 ```
 Kiểm chứng T08B: 74 pytest đạt. Dựng lại từ nguồn đã hash cho manifest giống hệt. Cổng prepare từ chối authorization=false và không tạo cache hay training manifest.

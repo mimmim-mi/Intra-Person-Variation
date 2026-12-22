@@ -1,6 +1,6 @@
 ﻿"""Kiểm thử phần dữ liệu và giao thức DÙNG CHO PIPELINE CUỐI:
 cache (schema, round-trip, fingerprint), split theo danh tính đủ số lượng,
-sampler tái lập, tính toàn vẹn manifest và giao thức 3+1, B0 và ngưỡng FAR
+tính toàn vẹn manifest và giao thức 3+1, B0 và ngưỡng FAR
 (validation_far_threshold từ chối split="test").
 """
 import hashlib
@@ -10,7 +10,6 @@ import numpy as np
 import pytest
 
 from model2.data.cache import load_cache, load_pkl, save_cache
-from model2.data.sampler import EpisodeSampler
 from model2.data.splits import model1_split, validate_split
 from model2.eval.protocols import (
     apply_threshold,
@@ -95,48 +94,6 @@ def test_disjoint_split_full_counts(tmp_path, rows):
         validate_split(cache, dict(split, train=split["train"] + split["test"][:1]))
     with pytest.raises(ValueError, match="Incomplete"):
         model1_split(cache, **dict(args, excluded=[]))
-
-
-def test_sampler_determinism_resume_and_evidence(cache):
-    ids = np.unique(cache.identity_ids)
-    def make(seed):
-        return EpisodeSampler(cache, ids, identities_per_batch=4, seed=seed)
-
-    def compare(left, right):
-        for field in vars(left):
-            np.testing.assert_array_equal(getattr(left, field), getattr(right, field))
-
-    sampler = make(23)
-    first = next(sampler)
-    compare(first, next(make(23)))
-    resumed = make(42)
-    resumed.load_state_dict(sampler.state_dict())
-    for _ in range(5):
-        compare(next(sampler), next(resumed))
-    assert first.a_indices.shape == (8, 5)
-    assert first.b_indices.shape == (8, 3)
-    assert first.negative_kinds.count("hard") == first.negative_kinds.count("random") == 2
-    assert (first.a_indices[~first.a_mask] == 0).all()
-    assert (first.b_indices[~first.b_mask] == 0).all()
-    np.testing.assert_array_equal(first.a_mask[::2], first.a_mask[1::2])
-    np.testing.assert_array_equal(first.b_indices[::2], first.b_indices[1::2])
-    for i, label in enumerate(first.labels):
-        a = first.sample_indices[first.a_indices[i, first.a_mask[i]]]
-        b = first.sample_indices[first.b_indices[i, first.b_mask[i]]]
-        assert len(set(cache.duplicate_groups[np.r_[a, b]])) == len(a) + len(b)
-        assert (cache.identity_ids[a[0]] == cache.identity_ids[b[0]]) == bool(label)
-
-
-def test_sampler_default_batch_contract(tmp_path, rows):
-    path, digest = from_records(tmp_path, {str(i): rows(i, 8) for i in range(32)})
-    cache = load_pkl(path, trusted_source=True, expected_sha256=digest)
-    batch = next(EpisodeSampler(cache, np.unique(cache.identity_ids)))
-    assert batch.sample_indices.shape == (256,)
-    assert len(set(batch.sample_indices)) == 256
-    assert batch.a_indices.shape == batch.a_mask.shape == (64, 5)
-    assert batch.b_indices.shape == batch.b_mask.shape == (64, 3)
-    assert batch.labels.shape == (64,)
-    assert batch.negative_kinds.count("hard") == batch.negative_kinds.count("random") == 16
 
 
 def test_protocol_integrity_and_model1_shape(tmp_path, cache):
