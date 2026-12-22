@@ -47,6 +47,27 @@ trên cùng Python/Windows. Pipeline V2 không cần PyTorch.
 
 Không commit dữ liệu, `.venv`, `results/` hoặc checkpoint.
 
+## Notebook đọc hiểu V2
+
+`notebooks/01_v2_walkthrough.ipynb` dẫn qua V2 so với B0 bằng tiếng Việt:
+- split theo danh tính;
+- P, q, h học từ train;
+- 13 feature và đóng góp `w_i · z_i` của từng feature trên một trial genuine và một trial impostor;
+- ROC trên validation;
+- đối chiếu kết quả final test với báo cáo;
+- (tùy chọn) tái tạo hệ số V2.
+
+Notebook chỉ đọc: không dùng danh tính test, không gọi `preflight`/`run_test`, không ghi vào `results/` hay `data/`. File được lưu kèm kết quả đã chạy, nên mở ra là xem được ngay; muốn chạy lại thì cần `data/ito/` và `results/` như khi chạy pipeline.
+
+```powershell
+& .\.venv\Scripts\python.exe -m pip install -r requirements-notebooks.txt
+```
+
+- **VS Code:** mở file `.ipynb`, chọn kernel là interpreter `.venv\Scripts\python.exe` của repo, rồi chạy *Run All*.
+- **Jupyter:** chạy `& .\.venv\Scripts\python.exe -m jupyter lab` từ thư mục gốc repo, mở `notebooks/01_v2_walkthrough.ipynb`.
+
+Notebook tự tìm thư mục gốc repo (nơi có `pyproject.toml`), nên không cần đặt `PYTHONPATH`. Phần 7 (tái tạo hệ số) chậm hơn các phần khác, từ vài giây đến khoảng một phút tùy máy; đặt `RUN_SLOW = False` để bỏ qua.
+
 ## Cấu trúc thư mục
 
 ```
@@ -59,6 +80,7 @@ src/model2/eval/              giao thức trial, ngưỡng FAR, metric, paired b
 configs/dataset.yaml          cấu hình chốt dữ liệu
 configs/base.yaml, smoke.yaml chỉ dùng để dựng fixture cho test (tests/support.py)
 tests/                        kiểm thử dữ liệu, giao thức, bootstrap, metric
+notebooks/01_v2_walkthrough.ipynb   notebook đọc hiểu V2 so với B0 (chỉ đọc)
 ```
 
 `configs/base.yaml` và `configs/smoke.yaml` chỉ được `tests/support.py` đọc để dựng
