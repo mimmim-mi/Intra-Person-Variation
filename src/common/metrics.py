@@ -29,11 +29,3 @@ def verification_metrics(labels, scores):
         result[f'tar_at_far_{target:g}'] = float(tar[far <= target].max())
         result[f'far_{target:g}_supported'] = negatives >= int(1 / target)
     return result
-
-
-def validation_threshold(labels, scores):
-    """Select empirical EER-nearest operating point using validation only."""
-    far, tar, thresholds = roc_curve(labels, scores, drop_intermediate=False)
-    finite = np.isfinite(thresholds)
-    indices = np.flatnonzero(finite)
-    return float(thresholds[indices[np.argmin(np.abs(far[finite] - (1 - tar[finite])))]] )

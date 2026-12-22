@@ -62,17 +62,3 @@ def auc_difference(labels, first, second):
     """Hàm thống kê: AUC(hệ thứ nhất) - AUC(hệ thứ hai) với cùng trọng số."""
     a, b = auc_stat(labels, first), auc_stat(labels, second)
     return lambda weights: a(weights) - b(weights)
-
-
-def gain_gap(labels, values):
-    """Hàm thống kê: trung bình có trọng số của values trên genuine trừ trên impostor."""
-    positive = np.asarray(labels) == 1
-    values = np.asarray(values)
-
-    def statistic(weights):
-        p, n = weights[positive], weights[~positive]
-        if not p.sum() or not n.sum():
-            return np.nan
-        return np.average(values[positive], weights=p) - np.average(values[~positive], weights=n)
-
-    return statistic
